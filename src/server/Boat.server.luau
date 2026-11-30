@@ -7,7 +7,13 @@ if workspace:GetAttribute("BoatSystemLoaded") then return end
 workspace:SetAttribute("BoatSystemLoaded", true)
 
 local boatStore = dataStoreService:GetDataStore("IslandEmpire_Boats_v1")
-local boatShopFunc = repStorage:WaitForChild("BoatShopFunc")
+
+local boatShopFunc = repStorage:FindFirstChild("BoatShopFunc")
+if not boatShopFunc then
+	boatShopFunc = Instance.new("RemoteFunction")
+	boatShopFunc.Name = "BoatShopFunc"
+	boatShopFunc.Parent = repStorage
+end
 
 local BOATS_CATALOG = {
 	{Id = "WoodRaft",    Name = "🛶 Деревянная лодка", Price = 0,    Speed = 45,  Color = Color3.fromRGB(139, 90, 43),  Material = Enum.Material.WoodPlanks},
@@ -143,8 +149,7 @@ local function buildBoat(player, spawnPos, waterY)
 			weld.Parent = hull
 		end
 	end
-
-	local bodyPos = Instance.new("BodyPosition")
+local bodyPos = Instance.new("BodyPosition")
 	bodyPos.MaxForce = Vector3.new(0, 100000, 0)
 	bodyPos.P = 5000
 	bodyPos.D = 500
@@ -188,12 +193,8 @@ local function spawnPlayerBoat(player, originPos)
 	boatFolder.Name = "Boats"
 	boatFolder.Parent = workspace
 
-	local spawner = workspace:FindFirstChild("BoatSpawner", true)
-	local basePos = spawner and spawner.Position or originPos
-	local targetPos = basePos + Vector3.new(14, 0, 0)
-	local waterY = detectWaterSurfaceY(targetPos)
-
-	local boat = buildBoat(player, targetPos, waterY)
+	local waterY = detectWaterSurfaceY(originPos)
+	local boat = buildBoat(player, originPos, waterY)
 	boat.Parent = boatFolder
 	activeBoats[player] = boat
 
@@ -240,29 +241,43 @@ boatShopFunc.OnServerInvoke = function(player, action, boatId)
 		end
 
 	elseif action == "Spawn" then
+		local myIsland = workspace:FindFirstChild("Island_" .. player.Name)
+		local myPad = myIsland and myIsland:FindFirstChild("BoatSpawner", true)
+		if myPad then
+			-- Спавним вплотную к пирсу напротив голубой плиты!
+			spawnPlayerBoat(player, myPad.Position + (myPad.CFrame.LookVector * 11))
+			return true, "Лодка подана к пирсу!"
+		end
+
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		if root then
-			spawnPlayerBoat(player, root.Position)
+			spawnPlayerBoat(player, root.Position + (root.CFrame.LookVector * 12))
 			return true, "Лодка спущена на воду!"
 		end
 	end
 end
 
 local debounce = {}
-for _, desc in ipairs(workspace:GetDescendants()) do
+local function hookSpawnerPad(desc)
 	if desc:IsA("BasePart") and desc.Name == "BoatSpawner" then
 		desc.Touched:Connect(function(hit)
 			local player = players:GetPlayerFromCharacter(hit:FindFirstAncestorOfClass("Model"))
 			if player and not debounce[player] then
 				debounce[player] = true
-				spawnPlayerBoat(player, desc.Position)
+				-- Спавним вплотную к пирсу напротив голубой плиты!
+				spawnPlayerBoat(player, desc.Position + (desc.CFrame.LookVector * 11))
 				task.wait(2)
 				debounce[player] = nil
 			end
 		end)
 	end
 end
+
+for _, desc in ipairs(workspace:GetDescendants()) do
+	hookSpawnerPad(desc)
+end
+workspace.DescendantAdded:Connect(hookSpawnerPad)
 
 players.PlayerRemoving:Connect(function(player)
 	saveBoatsData(player)
