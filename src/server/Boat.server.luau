@@ -26,26 +26,36 @@ local function getBoatConfig(boatId)
 	for _, info in ipairs(BOATS_CATALOG) do
 		if info.Id == boatId then return info end
 	end
-	return BOATS_CATALOG
+	return BOATS_CATALOG[1]
 end
 
-players.PlayerAdded:Connect(function(player)
-	local ok, data = pcall(function()
-		return boatStore:GetAsync("Boats_" .. player.UserId)
+local function ensurePlayerBoats(player)
+	if playerBoatsData[player.UserId] then
+		return playerBoatsData[player.UserId]
+	end
+
+	local defaultData = {Owned = {WoodRaft = true}, Equipped = "WoodRaft"}
+	playerBoatsData[player.UserId] = defaultData
+
+	task.spawn(function()
+		local ok, data = pcall(function()
+			return boatStore:GetAsync("Boats_" .. player.UserId)
+		end)
+		if ok and data and type(data) == "table" then
+			data.Owned = data.Owned or {WoodRaft = true}
+			data.Owned["WoodRaft"] = true
+			data.Equipped = data.Equipped or "WoodRaft"
+			playerBoatsData[player.UserId] = data
+		end
 	end)
 
-	if ok and data and type(data) == "table" then
-		data.Owned = data.Owned or {WoodRaft = true}
-		data.Owned["WoodRaft"] = true
-		data.Equipped = data.Equipped or "WoodRaft"
-		playerBoatsData[player.UserId] = data
-	else
-		playerBoatsData[player.UserId] = {
-			Owned = {WoodRaft = true},
-			Equipped = "WoodRaft"
-		}
-	end
-end)
+	return defaultData
+end
+
+players.PlayerAdded:Connect(ensurePlayerBoats)
+for _, p in ipairs(players:GetPlayers()) do
+	ensurePlayerBoats(p)
+end
 
 local function saveBoatsData(player)
 	local data = playerBoatsData[player.UserId]
@@ -86,8 +96,8 @@ local function detectWaterSurfaceY(spawnPos)
 end
 
 local function buildBoat(player, spawnPos, waterY)
-	local pData = playerBoatsData[player.UserId]
-	local cfg = getBoatConfig(pData and pData.Equipped or "WoodRaft")
+	local pData = ensurePlayerBoats(player)
+	local cfg = getBoatConfig(pData.Equipped)
 
 	local boat = Instance.new("Model")
 	boat.Name = "Boat_" .. player.Name
@@ -221,8 +231,7 @@ local function getPierWaterPoint(padPart)
 end
 
 boatShopFunc.OnServerInvoke = function(player, action, boatId)
-	local pData = playerBoatsData[player.UserId]
-	if not pData then return nil end
+	local pData = ensurePlayerBoats(player)
 
 	if action == "GetState" then
 		return {Catalog = BOATS_CATALOG, Owned = pData.Owned, Equipped = pData.Equipped}
