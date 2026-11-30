@@ -9,6 +9,17 @@ screenGui.Name = "BoatShopGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
+local openBoatBtn = Instance.new("TextButton")
+openBoatBtn.Size = UDim2.new(0, 140, 0, 44)
+openBoatBtn.Position = UDim2.new(0, 15, 0.5, 86)
+openBoatBtn.BackgroundColor3 = Color3.fromRGB(30, 150, 220)
+openBoatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+openBoatBtn.Font = Enum.Font.GothamBlack
+openBoatBtn.TextSize = 17
+openBoatBtn.Text = "⛵ ЛОДКИ"
+openBoatBtn.Parent = screenGui
+Instance.new("UICorner", openBoatBtn).CornerRadius = UDim.new(0, 12)
+
 local mainFrame = Instance.new("Frame")
 mainFrame.Size = UDim2.new(0, 440, 0, 390)
 mainFrame.Position = UDim2.new(0.5, -220, 0.5, -195)
@@ -131,9 +142,18 @@ local function refreshShop()
 	end
 end
 
+openBoatBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = not mainFrame.Visible
+	if mainFrame.Visible then
+		task.spawn(refreshShop)
+	end
+end)
+
 spawnBtn.MouseButton1Click:Connect(function()
-	boatShopFunc:InvokeServer("Spawn")
 	mainFrame.Visible = false
+	task.spawn(function()
+		boatShopFunc:InvokeServer("Spawn")
+	end)
 end)
 
 closeBtn.MouseButton1Click:Connect(function()
@@ -144,8 +164,8 @@ local function bindPrompt(obj)
 	if obj:IsA("ProximityPrompt") and obj.Name == "BoatShopPrompt" then
 		obj.Triggered:Connect(function(triggerPlayer)
 			if triggerPlayer == player then
-				refreshShop()
 				mainFrame.Visible = true
+				task.spawn(refreshShop)
 			end
 		end)
 	end
