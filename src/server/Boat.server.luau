@@ -26,7 +26,7 @@ local function getBoatConfig(boatId)
 	for _, info in ipairs(BOATS_CATALOG) do
 		if info.Id == boatId then return info end
 	end
-	return BOATS_CATALOG[1]
+	return BOATS_CATALOG
 end
 
 local function ensurePlayerBoats(player)
