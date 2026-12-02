@@ -2,7 +2,7 @@ local players = game:GetService("Players")
 local repStorage = game:GetService("ReplicatedStorage")
 local dataStoreService = game:GetService("DataStoreService")
 
-local islandStore = dataStoreService:GetDataStore("IslandEmpire_Buildings_v1")
+local islandStore = dataStoreService:GetDataStore("IslandEmpire_Buildings_v5")
 
 local sharedFolder = repStorage:FindFirstChild("Shared")
 local soundModule = sharedFolder and sharedFolder:FindFirstChild("SoundManager")
@@ -20,22 +20,22 @@ local function detectWaterY(x, z)
 	params.FilterDescendantsInstances = {workspace.Terrain}
 	params.IgnoreWater = false
 
-	local res = workspace:Raycast(Vector3.new(x or 450, 120, z or 450), Vector3.new(0, -280, 0), params)
+	local res = workspace:Raycast(Vector3.new(x or 500, 120, z or 500), Vector3.new(0, -280, 0), params)
 	if res and res.Material == Enum.Material.Water then
 		return res.Position.Y
 	end
 	return 0
 end
 
-local WATER_Y = detectWaterY(450, 450)
+local WATER_Y = detectWaterY(500, 500)
 
 local SLOT_COORDS = {
-	Vector3.new(520, WATER_Y, 0),
-	Vector3.new(-520, WATER_Y, 0),
-	Vector3.new(0, WATER_Y, 520),
-	Vector3.new(0, WATER_Y, -520),
-	Vector3.new(400, WATER_Y, 400),
-	Vector3.new(-400, WATER_Y, -400)
+	Vector3.new(650, WATER_Y, 0),
+	Vector3.new(-650, WATER_Y, 0),
+	Vector3.new(0, WATER_Y, 650),
+	Vector3.new(0, WATER_Y, -650),
+	Vector3.new(490, WATER_Y, 490),
+	Vector3.new(-490, WATER_Y, -490)
 }
 
 local occupiedSlots = {}
@@ -58,9 +58,9 @@ end
 
 local function setLabel(part, text, color, offsetY, maxDist)
 	local gui = part:FindFirstChildOfClass("BillboardGui") or Instance.new("BillboardGui")
-	gui.Size = UDim2.new(0, 220, 0, 48)
+	gui.Size = UDim2.new(0, 220, 0, 46)
 	gui.StudsOffset = Vector3.new(0, offsetY or 3.2, 0)
-	gui.MaxDistance = maxDist or 55
+	gui.MaxDistance = maxDist or 50
 	gui.AlwaysOnTop = true
 	gui.Parent = part
 
@@ -77,23 +77,38 @@ end
 
 local function buildLushPalm(parent, baseCFrame)
 	local curCF = baseCFrame
-	for seg = 1, 5 do
-		curCF = curCF * CFrame.new(0, 2.8, 0) * CFrame.Angles(math.rad(4), 0, math.rad(3))
-		makePart(parent, "Trunk_" .. seg, Vector3.new(1.8 - seg * 0.1, 3.2, 1.8 - seg * 0.1), curCF, Color3.fromRGB(115, 72, 42), Enum.Material.Wood)
+	for seg = 1, 6 do
+		curCF = curCF * CFrame.new(0, 2.5, 0) * CFrame.Angles(math.rad(2.5), 0, math.rad(2))
+		makePart(parent, "Trunk_" .. seg, Vector3.new(1.7 - seg * 0.08, 2.9, 1.7 - seg * 0.08), curCF, Color3.fromRGB(115, 72, 42), Enum.Material.Wood)
 	end
-	local topCF = curCF * CFrame.new(0, 1.5, 0)
-	for leaf = 0, 5 do
-		local ang = math.rad(leaf * 60)
-		makePart(parent, "Leaf1_" .. leaf, Vector3.new(7, 0.4, 2.6), topCF * CFrame.Angles(0, ang, math.rad(18)) * CFrame.new(3.2, 0, 0), Color3.fromRGB(45, 165, 55), Enum.Material.Grass)
-		makePart(parent, "Leaf2_" .. leaf, Vector3.new(6, 0.35, 2.2), topCF * CFrame.Angles(0, ang, math.rad(38)) * CFrame.new(8.5, -1.8, 0), Color3.fromRGB(60, 185, 65), Enum.Material.Grass)
+	local topCF = curCF * CFrame.new(0, 1.1, 0)
+	for c = 0, 2 do
+		makePart(parent, "Coconut_" .. c, Vector3.new(1, 1, 1), topCF * CFrame.Angles(0, math.rad(c * 120), 0) * CFrame.new(0.85, -0.45, 0), Color3.fromRGB(80, 48, 25), Enum.Material.Wood)
+	end
+	for leaf = 0, 6 do
+		local ang = math.rad(leaf * 51)
+		local seg1 = topCF * CFrame.Angles(0, ang, math.rad(-20)) * CFrame.new(3.1, 0, 0)
+		makePart(parent, "Leaf1_" .. leaf, Vector3.new(6, 0.35, 2.3), seg1, Color3.fromRGB(48, 155, 52), Enum.Material.Grass)
+		local seg2 = seg1 * CFrame.new(2.8, 0, 0) * CFrame.Angles(0, 0, math.rad(-28)) * CFrame.new(2.6, 0, 0)
+		makePart(parent, "Leaf2_" .. leaf, Vector3.new(5.4, 0.3, 1.9), seg2, Color3.fromRGB(58, 175, 60), Enum.Material.Grass)
+		local seg3 = seg2 * CFrame.new(2.5, 0, 0) * CFrame.Angles(0, 0, math.rad(-26)) * CFrame.new(1.8, 0, 0)
+		makePart(parent, "Leaf3_" .. leaf, Vector3.new(3.6, 0.25, 1.4), seg3, Color3.fromRGB(70, 190, 68), Enum.Material.Grass)
 	end
 end
 
 local function buildTree(parent, cf)
-	makePart(parent, "TreeTrunk", Vector3.new(2, 9, 2), cf * CFrame.new(0, 4.5, 0), Color3.fromRGB(105, 68, 38), Enum.Material.Wood)
-	makePart(parent, "CrownLow", Vector3.new(12, 4, 12), cf * CFrame.new(0, 9.5, 0), Color3.fromRGB(45, 150, 55), Enum.Material.Grass)
-	makePart(parent, "CrownMid", Vector3.new(9, 4, 9), cf * CFrame.new(0, 12.5, 0), Color3.fromRGB(55, 170, 65), Enum.Material.Grass)
-	makePart(parent, "CrownTop", Vector3.new(5, 3, 5), cf * CFrame.new(0, 15, 0), Color3.fromRGB(65, 185, 75), Enum.Material.Grass)
+	makePart(parent, "TreeTrunk", Vector3.new(2.2, 10, 2.2), cf * CFrame.new(0, 5, 0), Color3.fromRGB(102, 65, 36), Enum.Material.Wood)
+	makePart(parent, "CrownLow", Vector3.new(13, 4.2, 13), cf * CFrame.new(0, 10.5, 0), Color3.fromRGB(44, 142, 52), Enum.Material.Grass)
+	makePart(parent, "CrownMid", Vector3.new(10, 4, 10), cf * CFrame.new(0, 13.5, 0), Color3.fromRGB(54, 162, 62), Enum.Material.Grass)
+	makePart(parent, "CrownTop", Vector3.new(6, 3.2, 6), cf * CFrame.new(0, 16.2, 0), Color3.fromRGB(66, 180, 72), Enum.Material.Grass)
+end
+
+local function buildBush(parent, cf, flowerColor)
+	makePart(parent, "BushBody", Vector3.new(4.2, 2.8, 4.2), cf * CFrame.new(0, 1.4, 0) * CFrame.Angles(0, math.rad(25), 0), Color3.fromRGB(46, 152, 54), Enum.Material.Grass)
+	if flowerColor then
+		makePart(parent, "Flower1", Vector3.new(0.9, 0.7, 0.9), cf * CFrame.new(1, 2.9, 0.7), flowerColor, Enum.Material.SmoothPlastic)
+		makePart(parent, "Flower2", Vector3.new(0.9, 0.7, 0.9), cf * CFrame.new(-0.9, 2.9, -0.8), flowerColor, Enum.Material.SmoothPlastic)
+	end
 end
 
 local function buildRock(parent, cf, size)
@@ -109,52 +124,74 @@ local function createFullIsland(owner, originPos, savedStage)
 
 	local lookAtCenter = CFrame.lookAt(originPos, Vector3.new(0, originPos.Y, 0))
 
-	makePart(island, "BeachBase", Vector3.new(196, 3, 196), lookAtCenter * CFrame.new(0, 0.4, 0), Color3.fromRGB(238, 214, 145), Enum.Material.Sand)
-	makePart(island, "BeachInner", Vector3.new(182, 2, 182), lookAtCenter * CFrame.new(0, 1.6, 0), Color3.fromRGB(242, 220, 155), Enum.Material.Sand)
-	makePart(island, "GrassTier1", Vector3.new(166, 2, 166), lookAtCenter * CFrame.new(0, 2.8, 0), Color3.fromRGB(68, 178, 72), Enum.Material.Grass)
-	makePart(island, "GrassTier2", Vector3.new(140, 1.5, 140), lookAtCenter * CFrame.new(0, 3.8, 10), Color3.fromRGB(58, 165, 65), Enum.Material.Grass)
+	-- ОГРОМНЫЙ ОСТРОВ 260x260
+	makePart(island, "BeachBase", Vector3.new(260, 3, 260), lookAtCenter * CFrame.new(0, 0.4, 0), Color3.fromRGB(238, 214, 145), Enum.Material.Sand)
+	makePart(island, "BeachInner", Vector3.new(244, 2, 244), lookAtCenter * CFrame.new(0, 1.6, 0), Color3.fromRGB(242, 220, 155), Enum.Material.Sand)
+	makePart(island, "GrassTier1", Vector3.new(228, 2, 228), lookAtCenter * CFrame.new(0, 2.8, 0), Color3.fromRGB(66, 172, 68), Enum.Material.Grass)
+	makePart(island, "GrassTier2", Vector3.new(204, 1.5, 204), lookAtCenter * CFrame.new(0, 3.8, 10), Color3.fromRGB(56, 158, 62), Enum.Material.Grass)
 
-	buildRock(island, lookAtCenter * CFrame.new(-82, 2, -76), Vector3.new(18, 12, 15))
-	buildRock(island, lookAtCenter * CFrame.new(80, 2, -74), Vector3.new(16, 10, 18))
-	buildRock(island, lookAtCenter * CFrame.new(-78, 2, 78), Vector3.new(20, 14, 16))
-	buildRock(island, lookAtCenter * CFrame.new(82, 2, 76), Vector3.new(17, 11, 18))
+	-- Скалы, пальмы и деревья по внешнему периметру (далеко от стен забора!)
+	buildRock(island, lookAtCenter * CFrame.new(-112, 2, -106), Vector3.new(20, 14, 16))
+	buildRock(island, lookAtCenter * CFrame.new(110, 2, -104), Vector3.new(18, 12, 20))
+	buildRock(island, lookAtCenter * CFrame.new(-108, 2, 108), Vector3.new(22, 16, 18))
+	buildRock(island, lookAtCenter * CFrame.new(112, 2, 106), Vector3.new(19, 13, 20))
 
-	buildLushPalm(island, lookAtCenter * CFrame.new(-68, 3.5, -64))
-	buildLushPalm(island, lookAtCenter * CFrame.new(68, 3.5, -64))
-	buildLushPalm(island, lookAtCenter * CFrame.new(-70, 3.5, 66))
-	buildLushPalm(island, lookAtCenter * CFrame.new(70, 3.5, 66))
-	buildTree(island, lookAtCenter * CFrame.new(-64, 4.5, 10))
-	buildTree(island, lookAtCenter * CFrame.new(66, 4.5, -18))
-	buildTree(island, lookAtCenter * CFrame.new(64, 4.5, 42))
+	buildLushPalm(island, lookAtCenter * CFrame.new(-104, 3.5, -100))
+	buildLushPalm(island, lookAtCenter * CFrame.new(104, 3.5, -100))
+	buildLushPalm(island, lookAtCenter * CFrame.new(-104, 3.5, 104))
+	buildLushPalm(island, lookAtCenter * CFrame.new(104, 3.5, 104))
+	buildLushPalm(island, lookAtCenter * CFrame.new(-44, 3.5, -104))
+	buildLushPalm(island, lookAtCenter * CFrame.new(48, 3.5, -104))
 
-	-- Тропический пруд с мостиком в левой части парка
-	local pondCF = lookAtCenter * CFrame.new(-48, 4.4, -46)
+	buildTree(island, lookAtCenter * CFrame.new(-96, 4.5, -14))
+	buildTree(island, lookAtCenter * CFrame.new(98, 4.5, -28))
+	buildTree(island, lookAtCenter * CFrame.new(96, 4.5, 56))
+	buildTree(island, lookAtCenter * CFrame.new(-96, 4.5, 60))
+	buildTree(island, lookAtCenter * CFrame.new(-18, 4.5, 96))
+	buildTree(island, lookAtCenter * CFrame.new(44, 4.5, 96))
+
+	-- Кусты с цветами ТОЛЬКО на газонах и вдоль стен (дороги и плиты 100% свободны!)
+	local flowerPalette = {Color3.fromRGB(255, 90, 110), Color3.fromRGB(255, 215, 60), Color3.fromRGB(110, 185, 255), Color3.fromRGB(255, 145, 50)}
+	for bIdx = 1, 5 do
+		local xOff = -82 + bIdx * 12
+		buildBush(island, lookAtCenter * CFrame.new(xOff, 4.5, -77), flowerPalette[(bIdx % 4) + 1])
+		buildBush(island, lookAtCenter * CFrame.new(-xOff, 4.5, -77), flowerPalette[((bIdx + 2) % 4) + 1])
+	end
+	buildBush(island, lookAtCenter * CFrame.new(-82, 4.5, -42), flowerPalette[1])
+	buildBush(island, lookAtCenter * CFrame.new(82, 4.5, -42), flowerPalette[3])
+
+	-- Тропический пруд с мостиком
+	local pondCF = lookAtCenter * CFrame.new(-66, 4.4, -60)
 	makePart(island, "PondRim", Vector3.new(26, 0.8, 20), pondCF, Color3.fromRGB(130, 135, 142), Enum.Material.Cobblestone)
 	makePart(island, "PondWater", Vector3.new(22, 0.9, 16), pondCF * CFrame.new(0, 0.1, 0), Color3.fromRGB(45, 165, 230), Enum.Material.Glass, 0.25)
-	makePart(island, "PondBridge", Vector3.new(5, 0.6, 22), pondCF * CFrame.new(0, 0.7, 0), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
+	makePart(island, "PondBridge", Vector3.new(5.5, 0.6, 22), pondCF * CFrame.new(0, 0.7, 0), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
 
-	-- Дорожки и аккуратные уличные фонари (без шариков)
-	makePart(island, "MainPath", Vector3.new(11, 0.4, 62), lookAtCenter * CFrame.new(0, 3.9, -62), Color3.fromRGB(165, 155, 140), Enum.Material.Cobblestone)
-	makePart(island, "SidePath", Vector3.new(82, 0.35, 8), lookAtCenter * CFrame.new(-8, 4.55, -34), Color3.fromRGB(165, 155, 140), Enum.Material.Cobblestone)
+	-- РАЗВЕТВЛЁННАЯ СЕТЬ ДОРОГ КО ВСЕМ ЗОНАМ ОСТРОВА
+	makePart(island, "MainRoad", Vector3.new(13, 0.4, 86), lookAtCenter * CFrame.new(0, 3.9, -76), Color3.fromRGB(155, 150, 142), Enum.Material.Cobblestone)
+	makePart(island, "NorthAvenue", Vector3.new(156, 0.35, 9), lookAtCenter * CFrame.new(0, 4.55, -36), Color3.fromRGB(155, 150, 142), Enum.Material.Cobblestone)
+	makePart(island, "CenterBoulevard", Vector3.new(10, 0.35, 128), lookAtCenter * CFrame.new(-16, 4.55, 28), Color3.fromRGB(155, 150, 142), Enum.Material.Cobblestone)
+	makePart(island, "SouthAvenue", Vector3.new(146, 0.35, 9), lookAtCenter * CFrame.new(0, 4.55, 56), Color3.fromRGB(155, 150, 142), Enum.Material.Cobblestone)
+
+	-- Фонари строго по краям главной дороги (не на плитах!)
 	for side = -1, 1, 2 do
-		for zOff = -82, -40, 20 do
-			makePart(island, "LampPost", Vector3.new(0.6, 6.5, 0.6), lookAtCenter * CFrame.new(side * 6.5, 7, zOff), Color3.fromRGB(45, 50, 60), Enum.Material.Metal)
-			makePart(island, "LampCap", Vector3.new(1.8, 0.4, 1.8), lookAtCenter * CFrame.new(side * 6.5, 11.2, zOff), Color3.fromRGB(45, 50, 60), Enum.Material.Metal)
-			makePart(island, "LampGlass", Vector3.new(1.3, 1.3, 1.3), lookAtCenter * CFrame.new(side * 6.5, 10.4, zOff), Color3.fromRGB(255, 225, 130), Enum.Material.Neon)
+		for zOff = -108, -68, 20 do
+			makePart(island, "LampPost", Vector3.new(0.6, 6.5, 0.6), lookAtCenter * CFrame.new(side * 8, 7, zOff), Color3.fromRGB(45, 50, 60), Enum.Material.Metal)
+			makePart(island, "LampCap", Vector3.new(1.8, 0.4, 1.8), lookAtCenter * CFrame.new(side * 8, 11.2, zOff), Color3.fromRGB(45, 50, 60), Enum.Material.Metal)
+			makePart(island, "LampGlass", Vector3.new(1.3, 1.3, 1.3), lookAtCenter * CFrame.new(side * 8, 10.4, zOff), Color3.fromRGB(255, 230, 150), Enum.Material.SmoothPlastic)
 		end
 	end
 
-	-- Пирс и голубая кнопка спуска лодки
-	makePart(island, "Pier", Vector3.new(12, 1, 34), lookAtCenter * CFrame.new(0, 2.8, -104), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
-	local boatPad = makePart(island, "BoatSpawner", Vector3.new(8, 0.6, 8), lookAtCenter * CFrame.new(0, 3.5, -112), Color3.fromRGB(0, 185, 255), Enum.Material.Neon)
+	-- Пирс и кнопка спуска лодки
+	makePart(island, "Pier", Vector3.new(12, 1, 36), lookAtCenter * CFrame.new(0, 2.8, -134), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
+	local boatPad = makePart(island, "BoatSpawner", Vector3.new(8, 0.6, 8), lookAtCenter * CFrame.new(0, 3.5, -142), Color3.fromRGB(30, 150, 230), Enum.Material.SmoothPlastic)
 	setLabel(boatPad, "⛵ СПУСТИТЬ ЛОДКУ", Color3.fromRGB(120, 230, 255), 3.2, 65)
 
 	-- Киоск Магазина Лодок
-	local shopPos = lookAtCenter * CFrame.new(28, 3.8, -70)
+	local shopPos = lookAtCenter * CFrame.new(30, 3.8, -96)
 	local counter = makePart(island, "ShopCounter", Vector3.new(13, 3.6, 5.5), shopPos * CFrame.new(0, 1.8, 0), Color3.fromRGB(145, 92, 48), Enum.Material.WoodPlanks)
 	makePart(island, "ShopPillar1", Vector3.new(0.9, 8, 0.9), shopPos * CFrame.new(-6, 4, -2.2), Color3.fromRGB(110, 70, 35), Enum.Material.Wood)
 	makePart(island, "ShopPillar2", Vector3.new(0.9, 8, 0.9), shopPos * CFrame.new(6, 4, -2.2), Color3.fromRGB(110, 70, 35), Enum.Material.Wood)
-	local roof = makePart(island, "ShopRoof", Vector3.new(14.5, 1, 8), shopPos * CFrame.new(0, 8.2, 0) * CFrame.Angles(math.rad(12), 0, 0), Color3.fromRGB(35, 175, 95), Enum.Material.SmoothPlastic)
+	local roof = makePart(island, "ShopRoof", Vector3.new(14.5, 1, 8), shopPos * CFrame.new(0, 8.2, 0) * CFrame.Angles(math.rad(12), 0, 0), Color3.fromRGB(35, 165, 90), Enum.Material.WoodPlanks)
 	setLabel(roof, "⛵ МАГАЗИН ЛОДОК [E]", Color3.fromRGB(110, 255, 170), 2.5, 50)
 
 	local prompt = Instance.new("ProximityPrompt")
@@ -165,128 +202,303 @@ local function createFullIsland(owner, originPos, savedStage)
 	prompt.MaxActivationDistance = 15
 	prompt.Parent = counter
 
-	local sign = makePart(island, "OwnerSign", Vector3.new(18, 1.3, 1), lookAtCenter * CFrame.new(-28, 8.5, -70), Color3.fromRGB(255, 200, 0), Enum.Material.Neon)
+	local sign = makePart(island, "OwnerSign", Vector3.new(18, 1.3, 1), lookAtCenter * CFrame.new(-30, 8.5, -96), Color3.fromRGB(215, 165, 45), Enum.Material.Wood)
 	setLabel(sign, "🏝️ ИМПЕРИЯ: " .. owner.Name, Color3.fromRGB(255, 235, 110), 1.8, 70)
-	local spawnPt = makePart(island, "SpawnPoint", Vector3.new(6, 1, 6), lookAtCenter * CFrame.new(0, 4.5, -66), Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 1)
+	local spawnPt = makePart(island, "SpawnPoint", Vector3.new(6, 1, 6), lookAtCenter * CFrame.new(0, 4.5, -92), Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 1)
 
-	-- Плиты прокачки
+	-- Плиты прокачки на полностью свободной площадке у ворот
 	local stFolder = owner:FindFirstChild("Stats")
 	local lsFolder = owner:FindFirstChild("leaderstats")
 	local initPower = stFolder and stFolder:FindFirstChild("ToolPower") and stFolder.ToolPower.Value or 1
 	local initSpeed = stFolder and stFolder:FindFirstChild("SpeedLevel") and stFolder.SpeedLevel.Value or 1
 	local initRebirth = lsFolder and lsFolder:FindFirstChild("Rebirths") and lsFolder.Rebirths.Value or 0
 
-	local powerPad = makePart(island, "UpgradePowerPad", Vector3.new(8, 0.6, 8), lookAtCenter * CFrame.new(-52, 4.6, -20), Color3.fromRGB(255, 75, 75), Enum.Material.Neon)
-	local speedPad = makePart(island, "UpgradeSpeedPad", Vector3.new(8, 0.6, 8), lookAtCenter * CFrame.new(-52, 4.6, 4), Color3.fromRGB(75, 195, 255), Enum.Material.Neon)
-	local rebirthPad = makePart(island, "RebirthPad", Vector3.new(9, 0.6, 9), lookAtCenter * CFrame.new(-52, 4.6, 28), Color3.fromRGB(255, 200, 0), Enum.Material.Neon)
+	local powerPad = makePart(island, "UpgradePowerPad", Vector3.new(8, 0.6, 8), lookAtCenter * CFrame.new(-34, 4.6, -54), Color3.fromRGB(220, 65, 65), Enum.Material.SmoothPlastic)
+	local speedPad = makePart(island, "UpgradeSpeedPad", Vector3.new(8, 0.6, 8), lookAtCenter * CFrame.new(-16, 4.6, -54), Color3.fromRGB(55, 165, 235), Enum.Material.SmoothPlastic)
+	local rebirthPad = makePart(island, "RebirthPad", Vector3.new(9, 0.6, 9), lookAtCenter * CFrame.new(18, 4.6, -54), Color3.fromRGB(235, 185, 35), Enum.Material.SmoothPlastic)
 
 	setLabel(powerPad, "СИЛА УДАРА (" .. (15 * initPower) .. " 💎)", Color3.fromRGB(255, 120, 120), 3.2, 42)
 	setLabel(speedPad, "СКОРОСТЬ (" .. (15 * initSpeed) .. " 💎)", Color3.fromRGB(120, 220, 255), 3.2, 42)
 	setLabel(rebirthPad, "REBIRTH (" .. (100 * (initRebirth + 1)) .. " 💎)", Color3.fromRGB(255, 220, 80), 3.2, 45)
-	local baseCenter = lookAtCenter * CFrame.new(8, 4.6, 18)
+	local baseCenter = lookAtCenter * CFrame.new(26, 4.6, 12)
 	local stages = {}
 
-	-- 1. Мраморный фундамент + бассейн с шезлонгами, столиком и зонтиком
+	-- 1. Мраморный фундамент (58x58) + бассейн с шезлонгами и зонтиком (35 💎)
 	local s1 = Instance.new("Model", island)
-	makePart(s1, "MarbleFloor", Vector3.new(46, 1.2, 46), baseCenter * CFrame.new(0, 0.6, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
-	makePart(s1, "PoolRim", Vector3.new(22, 1.4, 28), baseCenter * CFrame.new(36, 0.7, 4), Color3.fromRGB(220, 230, 240), Enum.Material.SmoothPlastic)
-	makePart(s1, "PoolWater", Vector3.new(18, 1.5, 24), baseCenter * CFrame.new(36, 0.75, 4), Color3.fromRGB(50, 185, 240), Enum.Material.Glass, 0.25)
-	makePart(s1, "Lounger1", Vector3.new(3, 0.8, 6.5), baseCenter * CFrame.new(30, 1.6, -13), Color3.fromRGB(255, 120, 50), Enum.Material.SmoothPlastic)
-	makePart(s1, "Lounger2", Vector3.new(3, 0.8, 6.5), baseCenter * CFrame.new(38, 1.6, -13), Color3.fromRGB(255, 120, 50), Enum.Material.SmoothPlastic)
-	makePart(s1, "PoolTable", Vector3.new(2.2, 1.2, 2.2), baseCenter * CFrame.new(34, 1.8, -13), Color3.fromRGB(245, 245, 245), Enum.Material.SmoothPlastic)
-	makePart(s1, "UmbrellaPole", Vector3.new(0.4, 7, 0.4), baseCenter * CFrame.new(34, 4.5, -13), Color3.fromRGB(180, 180, 180), Enum.Material.Metal)
-	makePart(s1, "UmbrellaTop", Vector3.new(7.5, 0.6, 7.5), baseCenter * CFrame.new(34, 8, -13), Color3.fromRGB(255, 220, 40), Enum.Material.SmoothPlastic)
-	table.insert(stages, {Model = s1, Price = 100, Title = "1. Фундамент, бассейн и зона отдыха", Income = 0})
+	makePart(s1, "MarbleFloor", Vector3.new(58, 1.2, 58), baseCenter * CFrame.new(0, 0.6, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
+	makePart(s1, "PorchSteps", Vector3.new(16, 0.6, 4), baseCenter * CFrame.new(0, 0.3, -30.5), Color3.fromRGB(215, 220, 228), Enum.Material.Marble)
+	makePart(s1, "PoolRim", Vector3.new(24, 1.4, 32), baseCenter * CFrame.new(43, 0.7, 4), Color3.fromRGB(220, 230, 240), Enum.Material.SmoothPlastic)
+	makePart(s1, "PoolWater", Vector3.new(20, 1.5, 28), baseCenter * CFrame.new(43, 0.75, 4), Color3.fromRGB(45, 175, 235), Enum.Material.Glass, 0.25)
+	makePart(s1, "Lounger1", Vector3.new(3.2, 0.8, 7), baseCenter * CFrame.new(37, 1.6, -15), Color3.fromRGB(235, 115, 45), Enum.Material.SmoothPlastic)
+	makePart(s1, "Lounger2", Vector3.new(3.2, 0.8, 7), baseCenter * CFrame.new(45, 1.6, -15), Color3.fromRGB(235, 115, 45), Enum.Material.SmoothPlastic)
+	makePart(s1, "UmbrellaPole", Vector3.new(0.4, 7.5, 0.4), baseCenter * CFrame.new(41, 4.7, -15), Color3.fromRGB(160, 165, 175), Enum.Material.Metal)
+	makePart(s1, "UmbrellaTop", Vector3.new(8, 0.6, 8), baseCenter * CFrame.new(41, 8.4, -15), Color3.fromRGB(245, 200, 45), Enum.Material.SmoothPlastic)
+	table.insert(stages, {Model = s1, Price = 35, Title = "1. Фундамент Особняка и Бассейн", Income = 0})
 
-	-- 2. Стены 1-го этажа + панорамные окна + колонны
+	-- 2. Стены 1-го этажа + панорамные окна + мраморные колонны (80 💎)
 	local s2 = Instance.new("Model", island)
-	makePart(s2, "BackW1", Vector3.new(46, 12, 1.5), baseCenter * CFrame.new(0, 7.2, 22.25), Color3.fromRGB(240, 242, 248), Enum.Material.SmoothPlastic)
-	makePart(s2, "LeftW1", Vector3.new(1.5, 12, 43), baseCenter * CFrame.new(-22.25, 7.2, 0), Color3.fromRGB(240, 242, 248), Enum.Material.SmoothPlastic)
-	makePart(s2, "GlassWall", Vector3.new(1, 10, 40), baseCenter * CFrame.new(22.25, 6.5, 0), Color3.fromRGB(140, 215, 250), Enum.Material.Glass, 0.45)
-	makePart(s2, "FrontL1", Vector3.new(16, 12, 1.5), baseCenter * CFrame.new(-15, 7.2, -22.25), Color3.fromRGB(240, 242, 248), Enum.Material.SmoothPlastic)
-	makePart(s2, "FrontR1", Vector3.new(16, 12, 1.5), baseCenter * CFrame.new(15, 7.2, -22.25), Color3.fromRGB(240, 242, 248), Enum.Material.SmoothPlastic)
-	makePart(s2, "PillarL", Vector3.new(2, 12, 2), baseCenter * CFrame.new(-7, 7.2, -24), Color3.fromRGB(255, 210, 80), Enum.Material.Marble)
-	makePart(s2, "PillarR", Vector3.new(2, 12, 2), baseCenter * CFrame.new(7, 7.2, -24), Color3.fromRGB(255, 210, 80), Enum.Material.Marble)
-	table.insert(stages, {Model = s2, Price = 250, Title = "2. Панорамные стены и колонны", Income = 0})
+	makePart(s2, "BackW1", Vector3.new(58, 14, 1.6), baseCenter * CFrame.new(0, 8.2, 28.2), Color3.fromRGB(242, 240, 235), Enum.Material.SmoothPlastic)
+	makePart(s2, "LeftW1", Vector3.new(1.6, 14, 55), baseCenter * CFrame.new(-28.2, 8.2, 0), Color3.fromRGB(242, 240, 235), Enum.Material.SmoothPlastic)
+	makePart(s2, "GlassWall", Vector3.new(1, 12, 50), baseCenter * CFrame.new(28.2, 7.4, 0), Color3.fromRGB(150, 215, 245), Enum.Material.Glass, 0.45)
+	makePart(s2, "FrontL1", Vector3.new(21, 14, 1.6), baseCenter * CFrame.new(-18.5, 8.2, -28.2), Color3.fromRGB(242, 240, 235), Enum.Material.SmoothPlastic)
+	makePart(s2, "FrontR1", Vector3.new(21, 14, 1.6), baseCenter * CFrame.new(18.5, 8.2, -28.2), Color3.fromRGB(242, 240, 235), Enum.Material.SmoothPlastic)
+	makePart(s2, "DoorArch", Vector3.new(16, 3.5, 1.6), baseCenter * CFrame.new(0, 13.45, -28.2), Color3.fromRGB(242, 240, 235), Enum.Material.SmoothPlastic)
+	makePart(s2, "PillarL", Vector3.new(2.2, 14, 2.2), baseCenter * CFrame.new(-8.5, 8.2, -30), Color3.fromRGB(235, 225, 200), Enum.Material.Marble)
+	makePart(s2, "PillarR", Vector3.new(2.2, 14, 2.2), baseCenter * CFrame.new(8.5, 8.2, -30), Color3.fromRGB(235, 225, 200), Enum.Material.Marble)
+	table.insert(stages, {Model = s2, Price = 80, Title = "2. Панорамные стены и колонны", Income = 0})
 
-	-- 3. Уютная гостиная: угловой диван с подушками, ковёр, журнальный стол, ТВ-тумба и книжный шкаф
+	-- 3. Гостиная: камин, огромный угловой диван, ковёр и библиотека (140 💎)
 	local s3 = Instance.new("Model", island)
-	makePart(s3, "Carpet", Vector3.new(16, 0.2, 14), baseCenter * CFrame.new(-11, 1.3, -4), Color3.fromRGB(65, 110, 185), Enum.Material.Fabric)
-	makePart(s3, "SofaMain", Vector3.new(11, 1.6, 4), baseCenter * CFrame.new(-11, 2, 1), Color3.fromRGB(55, 60, 72), Enum.Material.Fabric)
-	makePart(s3, "SofaBack", Vector3.new(11, 2.4, 1), baseCenter * CFrame.new(-11, 3.4, 2.5), Color3.fromRGB(55, 60, 72), Enum.Material.Fabric)
-	makePart(s3, "SofaSide", Vector3.new(4, 1.6, 6), baseCenter * CFrame.new(-14.5, 2, -3), Color3.fromRGB(55, 60, 72), Enum.Material.Fabric)
-	makePart(s3, "Pillow1", Vector3.new(1.8, 1.5, 0.8), baseCenter * CFrame.new(-8, 3.2, 1.6), Color3.fromRGB(240, 180, 50), Enum.Material.Fabric)
-	makePart(s3, "Pillow2", Vector3.new(1.8, 1.5, 0.8), baseCenter * CFrame.new(-13, 3.2, 1.6), Color3.fromRGB(70, 200, 230), Enum.Material.Fabric)
-	makePart(s3, "CoffeeTable", Vector3.new(6, 1.3, 3), baseCenter * CFrame.new(-9.5, 1.85, -4.5), Color3.fromRGB(130, 85, 45), Enum.Material.WoodPlanks)
-	makePart(s3, "TVStand", Vector3.new(10, 1.8, 2.2), baseCenter * CFrame.new(-11, 2.1, -11), Color3.fromRGB(40, 42, 48), Enum.Material.Wood)
-	makePart(s3, "TVScreen", Vector3.new(9, 5, 0.4), baseCenter * CFrame.new(-11, 6, -11.2), Color3.fromRGB(35, 145, 220), Enum.Material.SmoothPlastic)
-	makePart(s3, "Bookshelf", Vector3.new(2, 9, 6), baseCenter * CFrame.new(-20.5, 5.7, -8), Color3.fromRGB(115, 72, 38), Enum.Material.Wood)
-	table.insert(stages, {Model = s3, Price = 400, Title = "3. Мебель гостиной", Income = 0})
+	makePart(s3, "Carpet", Vector3.new(18, 0.2, 16), baseCenter * CFrame.new(-15, 1.3, -6), Color3.fromRGB(135, 45, 55), Enum.Material.Fabric)
+	makePart(s3, "SofaMain", Vector3.new(13, 1.8, 4.5), baseCenter * CFrame.new(-15, 2.1, 0), Color3.fromRGB(60, 65, 78), Enum.Material.Fabric)
+	makePart(s3, "SofaBack", Vector3.new(13, 2.6, 1.1), baseCenter * CFrame.new(-15, 3.6, 1.8), Color3.fromRGB(60, 65, 78), Enum.Material.Fabric)
+	makePart(s3, "SofaSide", Vector3.new(4.5, 1.8, 8), baseCenter * CFrame.new(-19.2, 2.1, -5), Color3.fromRGB(60, 65, 78), Enum.Material.Fabric)
+	makePart(s3, "CoffeeTable", Vector3.new(7, 1.4, 3.5), baseCenter * CFrame.new(-13.5, 1.9, -6.5), Color3.fromRGB(125, 80, 42), Enum.Material.WoodPlanks)
+	makePart(s3, "FireplaceBody", Vector3.new(3, 8, 8), baseCenter * CFrame.new(-26.5, 5.2, -6), Color3.fromRGB(150, 75, 65), Enum.Material.Brick)
+	makePart(s3, "FireplaceHole", Vector3.new(1.2, 3.5, 4.5), baseCenter * CFrame.new(-25.4, 3, -6), Color3.fromRGB(25, 25, 28), Enum.Material.Slate)
+	makePart(s3, "Bookshelf1", Vector3.new(2.2, 10, 7), baseCenter * CFrame.new(-26.5, 6.2, -16), Color3.fromRGB(110, 68, 36), Enum.Material.Wood)
+	makePart(s3, "TVStand", Vector3.new(11, 2, 2.5), baseCenter * CFrame.new(-15, 2.2, -15), Color3.fromRGB(45, 42, 40), Enum.Material.Wood)
+	makePart(s3, "TVScreen", Vector3.new(10, 5.5, 0.4), baseCenter * CFrame.new(-15, 6.4, -15.2), Color3.fromRGB(30, 35, 45), Enum.Material.SmoothPlastic)
+	table.insert(stages, {Model = s3, Price = 140, Title = "3. Камин, библиотека и гостиная", Income = 0})
 
-	-- 4. Кухня и обеденная зона (стол, 4 стула, кухонный гарнитур, холодильник) + Кристальный сервер (+4/сек)
+	-- 4. Большая кухня, столовая на 6 персон и кристалло-бур (+4/сек) (220 💎)
 	local s4 = Instance.new("Model", island)
-	makePart(s4, "DiningTable", Vector3.new(9, 2.2, 5), baseCenter * CFrame.new(10, 2.3, -6), Color3.fromRGB(145, 95, 52), Enum.Material.WoodPlanks)
-	for chairIdx = -1, 1, 2 do
-		makePart(s4, "ChairA_" .. chairIdx, Vector3.new(2.2, 1.5, 2.2), baseCenter * CFrame.new(10 + chairIdx * 2.5, 1.95, -9.5), Color3.fromRGB(75, 80, 92), Enum.Material.Fabric)
-		makePart(s4, "ChairB_" .. chairIdx, Vector3.new(2.2, 1.5, 2.2), baseCenter * CFrame.new(10 + chairIdx * 2.5, 1.95, -2.5), Color3.fromRGB(75, 80, 92), Enum.Material.Fabric)
+	makePart(s4, "DiningTable", Vector3.new(11, 2.2, 5.5), baseCenter * CFrame.new(10, 2.3, -8), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
+	for cIdx = -1, 1 do
+		makePart(s4, "ChairN_" .. cIdx, Vector3.new(2.2, 1.6, 2.2), baseCenter * CFrame.new(10 + cIdx * 3.2, 2, -11.8), Color3.fromRGB(75, 80, 92), Enum.Material.Fabric)
+		makePart(s4, "ChairS_" .. cIdx, Vector3.new(2.2, 1.6, 2.2), baseCenter * CFrame.new(10 + cIdx * 3.2, 2, -4.2), Color3.fromRGB(75, 80, 92), Enum.Material.Fabric)
 	end
-	makePart(s4, "KitchenCounter", Vector3.new(14, 3.2, 3.2), baseCenter * CFrame.new(12, 2.8, 19.5), Color3.fromRGB(235, 238, 242), Enum.Material.Marble)
-	makePart(s4, "Fridge", Vector3.new(3.5, 8, 3.5), baseCenter * CFrame.new(3, 5.2, 19.5), Color3.fromRGB(195, 202, 212), Enum.Material.Metal)
-	-- Хай-тек стойка добычи кристаллов (кристалл-обелиск, не шар!)
-	makePart(s4, "ServerRack", Vector3.new(6, 2, 6), baseCenter * CFrame.new(-14, 2.2, 15), Color3.fromRGB(45, 55, 70), Enum.Material.Metal)
-	makePart(s4, "CrystalPrism", Vector3.new(2.6, 6.5, 2.6), baseCenter * CFrame.new(-14, 6.5, 15) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(0, 225, 255), Enum.Material.Neon)
-	table.insert(stages, {Model = s4, Price = 650, Title = "4. Кухня, столовая и кристалло-бур (+4/сек)", Income = 4})
+	makePart(s4, "KitchenMain", Vector3.new(18, 3.4, 3.5), baseCenter * CFrame.new(14, 2.9, 25.5), Color3.fromRGB(235, 238, 242), Enum.Material.Marble)
+	makePart(s4, "KitchenIsland", Vector3.new(11, 3.2, 3.2), baseCenter * CFrame.new(14, 2.8, 18), Color3.fromRGB(60, 68, 82), Enum.Material.Marble)
+	makePart(s4, "Fridge", Vector3.new(4, 9, 4), baseCenter * CFrame.new(3, 5.7, 25.5), Color3.fromRGB(190, 198, 208), Enum.Material.Metal)
+	makePart(s4, "DrillBase", Vector3.new(7, 2, 7), baseCenter * CFrame.new(-18, 2.2, 20), Color3.fromRGB(55, 62, 75), Enum.Material.Metal)
+	makePart(s4, "DrillCrystal", Vector3.new(2.8, 7, 2.8), baseCenter * CFrame.new(-18, 6.7, 20) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(45, 185, 240), Enum.Material.Glass)
+	table.insert(stages, {Model = s4, Price = 220, Title = "4. Кухня, столовая и кристалло-бур (+4/сек)", Income = 4})
 
-	-- 5. Лестница и пол 2-го этажа
+	-- 5. Широкая лестница (свободный заход без стекла на пути!) и пол 2-го этажа (340 💎)
 	local s5 = Instance.new("Model", island)
-	makePart(s5, "Floor2", Vector3.new(46, 1.2, 32), baseCenter * CFrame.new(0, 13.8, 7), Color3.fromRGB(145, 95, 55), Enum.Material.WoodPlanks)
-	for step = 1, 10 do
-		makePart(s5, "Stair_" .. step, Vector3.new(6, 1.3, 2.2), baseCenter * CFrame.new(16, 1.2 + step * 1.25, -19 + step * 1.1), Color3.fromRGB(165, 115, 65), Enum.Material.WoodPlanks)
+	makePart(s5, "Floor2", Vector3.new(58, 1.2, 40), baseCenter * CFrame.new(0, 15.8, 9), Color3.fromRGB(145, 95, 55), Enum.Material.WoodPlanks)
+	for step = 1, 12 do
+		makePart(s5, "Stair_" .. step, Vector3.new(7, 1.3, 2.2), baseCenter * CFrame.new(21, 1.2 + step * 1.22, -25 + step * 1.25), Color3.fromRGB(165, 115, 65), Enum.Material.WoodPlanks)
 	end
-	table.insert(stages, {Model = s5, Price = 950, Title = "5. Лестница и 2-й этаж", Income = 0})
+	table.insert(stages, {Model = s5, Price = 340, Title = "5. Парадная лестница и 2-й этаж", Income = 0})
 
-	-- 6. Стены 2-го этажа, балкон и мебель спальни + компьютерный стол
+	-- 6. Закрытый фасад 2-го этажа + терраса с перилами слева от лестницы + спальня и кабинет (500 💎)
 	local s6 = Instance.new("Model", island)
-	makePart(s6, "BackW2", Vector3.new(46, 11, 1.5), baseCenter * CFrame.new(0, 19.8, 22.25), Color3.fromRGB(45, 55, 78), Enum.Material.SmoothPlastic)
-	makePart(s6, "LeftW2", Vector3.new(1.5, 11, 31), baseCenter * CFrame.new(-22.25, 19.8, 7), Color3.fromRGB(45, 55, 78), Enum.Material.SmoothPlastic)
-	makePart(s6, "RightW2", Vector3.new(1.5, 11, 31), baseCenter * CFrame.new(22.25, 19.8, 7), Color3.fromRGB(45, 55, 78), Enum.Material.SmoothPlastic)
-	makePart(s6, "BalconyGlass", Vector3.new(46, 3.2, 0.6), baseCenter * CFrame.new(0, 16, -8.6), Color3.fromRGB(0, 225, 255), Enum.Material.Glass, 0.35)
-	-- Двуспальная кровать с тумбочками
-	makePart(s6, "BedFrame", Vector3.new(9, 1.6, 11), baseCenter * CFrame.new(11, 15.2, 14), Color3.fromRGB(115, 72, 42), Enum.Material.Wood)
-	makePart(s6, "Mattress", Vector3.new(8.2, 1.2, 10.2), baseCenter * CFrame.new(11, 16.4, 14), Color3.fromRGB(240, 242, 248), Enum.Material.Fabric)
-	makePart(s6, "Blanket", Vector3.new(8.4, 1.3, 6.5), baseCenter * CFrame.new(11, 16.45, 12.2), Color3.fromRGB(50, 135, 220), Enum.Material.Fabric)
-	-- Игровой компьютерный стол с монитором и креслом
-	makePart(s6, "PCDesk", Vector3.new(8, 2.5, 3.5), baseCenter * CFrame.new(-12, 15.65, -2), Color3.fromRGB(35, 38, 45), Enum.Material.SmoothPlastic)
-	makePart(s6, "PCMonitor", Vector3.new(4.5, 2.6, 0.3), baseCenter * CFrame.new(-12, 18.2, -3), Color3.fromRGB(0, 220, 255), Enum.Material.Neon)
-	makePart(s6, "PCChair", Vector3.new(2.6, 1.6, 2.6), baseCenter * CFrame.new(-12, 15.2, 1.2), Color3.fromRGB(220, 55, 65), Enum.Material.Fabric)
-	table.insert(stages, {Model = s6, Price = 1400, Title = "6. Спальня, ПК-зона и балкон", Income = 0})
+	makePart(s6, "BackW2", Vector3.new(58, 12, 1.6), baseCenter * CFrame.new(0, 22.4, 28.2), Color3.fromRGB(235, 232, 225), Enum.Material.SmoothPlastic)
+	makePart(s6, "LeftW2", Vector3.new(1.6, 12, 55), baseCenter * CFrame.new(-28.2, 22.4, 0), Color3.fromRGB(235, 232, 225), Enum.Material.SmoothPlastic)
+	makePart(s6, "RightW2", Vector3.new(1.6, 12, 55), baseCenter * CFrame.new(28.2, 22.4, 0), Color3.fromRGB(235, 232, 225), Enum.Material.SmoothPlastic)
+	makePart(s6, "FrontW2", Vector3.new(58, 12, 1.6), baseCenter * CFrame.new(0, 22.4, -28.2), Color3.fromRGB(235, 232, 225), Enum.Material.SmoothPlastic)
+	-- Стеклянное ограждение балкона на 44 стада (справа 10 стадов полностью открыты для лестницы!)
+	makePart(s6, "BalconyGlass", Vector3.new(44, 3.4, 0.6), baseCenter * CFrame.new(-6, 18.1, -10.6), Color3.fromRGB(150, 215, 245), Enum.Material.Glass, 0.35)
+	makePart(s6, "BedFrame", Vector3.new(11, 1.8, 13), baseCenter * CFrame.new(15, 17.3, 18), Color3.fromRGB(115, 72, 42), Enum.Material.Wood)
+	makePart(s6, "Mattress", Vector3.new(10.2, 1.2, 12.2), baseCenter * CFrame.new(15, 18.6, 18), Color3.fromRGB(242, 244, 248), Enum.Material.Fabric)
+	makePart(s6, "Blanket", Vector3.new(10.4, 1.3, 8), baseCenter * CFrame.new(15, 18.65, 16), Color3.fromRGB(55, 125, 200), Enum.Material.Fabric)
+	makePart(s6, "Wardrobe", Vector3.new(3, 10, 11), baseCenter * CFrame.new(25.8, 21.4, 16), Color3.fromRGB(120, 76, 44), Enum.Material.Wood)
+	makePart(s6, "PCDesk", Vector3.new(10, 2.6, 4), baseCenter * CFrame.new(-16, 17.7, -2), Color3.fromRGB(55, 42, 35), Enum.Material.Wood)
+	makePart(s6, "PCMonitor1", Vector3.new(4, 2.5, 0.3), baseCenter * CFrame.new(-18, 20.2, -3.2), Color3.fromRGB(30, 35, 45), Enum.Material.SmoothPlastic)
+	makePart(s6, "PCMonitor2", Vector3.new(4, 2.5, 0.3), baseCenter * CFrame.new(-13.5, 20.2, -3.2), Color3.fromRGB(30, 35, 45), Enum.Material.SmoothPlastic)
+	makePart(s6, "PCChair", Vector3.new(2.8, 1.8, 2.8), baseCenter * CFrame.new(-16, 17.3, 1.5), Color3.fromRGB(165, 45, 50), Enum.Material.Fabric)
+	table.insert(stages, {Model = s6, Price = 500, Title = "6. Стены 2-го этажа, спальня и кабинет", Income = 0})
 
-	-- 7. Золотой обелиск-реактор на 2-м этаже (+10/сек, без шариков!)
+	-- 7. Золотой обелиск-генератор (+10/сек) (750 💎)
 	local s7 = Instance.new("Model", island)
-	makePart(s7, "ReactorBase", Vector3.new(9, 2.2, 9), baseCenter * CFrame.new(-10, 15.5, 13), Color3.fromRGB(255, 195, 0), Enum.Material.Metal)
-	makePart(s7, "ReactorPillar", Vector3.new(3.5, 7, 3.5), baseCenter * CFrame.new(-10, 20.1, 13) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(255, 215, 0), Enum.Material.Neon)
-	table.insert(stages, {Model = s7, Price = 2200, Title = "7. Золотой обелиск (+10/сек)", Income = 10})
+	makePart(s7, "ReactorBase", Vector3.new(9, 2.2, 9), baseCenter * CFrame.new(-14, 17.5, 18), Color3.fromRGB(60, 65, 78), Enum.Material.Metal)
+	makePart(s7, "ReactorPillar", Vector3.new(3.5, 7.5, 3.5), baseCenter * CFrame.new(-14, 22.3, 18) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(235, 185, 40), Enum.Material.Metal)
+	table.insert(stages, {Model = s7, Price = 750, Title = "7. Золотой генератор (+10/сек)", Income = 10})
 
-	-- 8. Крыша, вертолётная площадка и шпиль-антенна (+20/сек, без шариков!)
+	-- 8. Крыша, вертолётная площадка и шпиль (+18/сек) (1 100 💎)
+		-- 8. Крыша с люком, лестницей наверх и вертолётной площадкой (+18/сек) (1 100 💎)
 	local s8 = Instance.new("Model", island)
-	makePart(s8, "RoofMain", Vector3.new(49, 1.5, 49), baseCenter * CFrame.new(0, 26, 0), Color3.fromRGB(30, 38, 58), Enum.Material.SmoothPlastic)
-	makePart(s8, "RoofNeon", Vector3.new(49.6, 0.6, 49.6), baseCenter * CFrame.new(0, 26.3, 0), Color3.fromRGB(0, 255, 185), Enum.Material.Neon)
-	makePart(s8, "Helipad", Vector3.new(20, 0.5, 20), baseCenter * CFrame.new(12, 27, -10), Color3.fromRGB(50, 55, 65), Enum.Material.Slate)
-	makePart(s8, "HeliH1", Vector3.new(2, 0.6, 10), baseCenter * CFrame.new(9, 27.1, -10), Color3.fromRGB(255, 215, 0), Enum.Material.Neon)
-	makePart(s8, "HeliH2", Vector3.new(2, 0.6, 10), baseCenter * CFrame.new(15, 27.1, -10), Color3.fromRGB(255, 215, 0), Enum.Material.Neon)
-	makePart(s8, "HeliH3", Vector3.new(6, 0.6, 2), baseCenter * CFrame.new(12, 27.1, -10), Color3.fromRGB(255, 215, 0), Enum.Material.Neon)
-	makePart(s8, "SpireBase", Vector3.new(8, 5, 8), baseCenter * CFrame.new(-8, 29.2, 8), Color3.fromRGB(255, 200, 0), Enum.Material.Metal)
-	makePart(s8, "SpireNeedle", Vector3.new(2.2, 16, 2.2), baseCenter * CFrame.new(-8, 39.7, 8) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(255, 50, 200), Enum.Material.Neon)
-	table.insert(stages, {Model = s8, Price = 4500, Title = "8. Крыша, Вертолётная площадка и Шпиль (+20/сек)", Income = 20})
+	-- Крыша разделена на 3 части, чтобы слева спереди был проём-люк для выхода на крышу!
+	makePart(s8, "RoofBack", Vector3.new(61, 1.6, 45), baseCenter * CFrame.new(0, 29.2, 8), Color3.fromRGB(55, 62, 75), Enum.Material.Slate)
+	makePart(s8, "RoofFrontRight", Vector3.new(47, 1.6, 16), baseCenter * CFrame.new(7, 29.2, -22.5), Color3.fromRGB(55, 62, 75), Enum.Material.Slate)
+	makePart(s8, "RoofFrontLeft", Vector3.new(4, 1.6, 16), baseCenter * CFrame.new(-28.5, 29.2, -22.5), Color3.fromRGB(55, 62, 75), Enum.Material.Slate)
+	-- Лестница со 2-го этажа через люк на крышу!
+	for rStep = 1, 10 do
+		makePart(s8, "RoofStair_" .. rStep, Vector3.new(6, 1.2, 2), baseCenter * CFrame.new(-21, 16 + rStep * 1.32, -14 - rStep * 1.1), Color3.fromRGB(165, 115, 65), Enum.Material.WoodPlanks)
+	end
+	makePart(s8, "RoofTrim", Vector3.new(62, 0.8, 62), baseCenter * CFrame.new(0, 28.6, 0), Color3.fromRGB(215, 175, 65), Enum.Material.Metal)
+	makePart(s8, "Helipad", Vector3.new(22, 0.5, 22), baseCenter * CFrame.new(14, 30.2, -12), Color3.fromRGB(45, 48, 55), Enum.Material.Slate)
+	makePart(s8, "HeliH1", Vector3.new(2, 0.6, 11), baseCenter * CFrame.new(10.5, 30.3, -12), Color3.fromRGB(240, 195, 45), Enum.Material.SmoothPlastic)
+	makePart(s8, "HeliH2", Vector3.new(2, 0.6, 11), baseCenter * CFrame.new(17.5, 30.3, -12), Color3.fromRGB(240, 195, 45), Enum.Material.SmoothPlastic)
+	makePart(s8, "HeliH3", Vector3.new(7, 0.6, 2), baseCenter * CFrame.new(14, 30.3, -12), Color3.fromRGB(240, 195, 45), Enum.Material.SmoothPlastic)
+	makePart(s8, "SpireBase", Vector3.new(8, 5, 8), baseCenter * CFrame.new(-12, 32.5, 12), Color3.fromRGB(65, 72, 85), Enum.Material.Metal)
+	makePart(s8, "SpireNeedle", Vector3.new(2, 16, 2), baseCenter * CFrame.new(-12, 43, 12) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
+	table.insert(stages, {Model = s8, Price = 1100, Title = "8. Крыша с выходом, Вертолётная площадка и Шпиль (+18/сек)", Income = 18})
+
+	local labCenter = lookAtCenter * CFrame.new(-52, 4.6, 12)
+
+	-- 9. Фундамент лаборатории (1 500 💎)
+	local s9 = Instance.new("Model", island)
+	makePart(s9, "LabFloor", Vector3.new(36, 1.2, 44), labCenter * CFrame.new(0, 0.6, 0), Color3.fromRGB(75, 82, 95), Enum.Material.Concrete)
+	table.insert(stages, {Model = s9, Price = 1500, Title = "9. Фундамент Научной Лаборатории", Income = 0})
+
+	-- 10. Стены лаборатории и стеклянная оранжерея (2 000 💎)
+	local s10 = Instance.new("Model", island)
+	makePart(s10, "LabBack", Vector3.new(36, 11, 1.5), labCenter * CFrame.new(0, 6.7, 21.25), Color3.fromRGB(225, 228, 232), Enum.Material.SmoothPlastic)
+	makePart(s10, "LabLeft", Vector3.new(1.5, 11, 41), labCenter * CFrame.new(-17.25, 6.7, 0), Color3.fromRGB(225, 228, 232), Enum.Material.SmoothPlastic)
+	makePart(s10, "LabGlass", Vector3.new(1, 10, 38), labCenter * CFrame.new(17.25, 6.2, 0), Color3.fromRGB(145, 215, 205), Enum.Material.Glass, 0.4)
+	makePart(s10, "LabFrontL", Vector3.new(12, 11, 1.5), labCenter * CFrame.new(-12, 6.7, -21.25), Color3.fromRGB(225, 228, 232), Enum.Material.SmoothPlastic)
+	makePart(s10, "LabFrontR", Vector3.new(12, 11, 1.5), labCenter * CFrame.new(12, 6.7, -21.25), Color3.fromRGB(225, 228, 232), Enum.Material.SmoothPlastic)
+	table.insert(stages, {Model = s10, Price = 2000, Title = "10. Стеклянный корпус Лаборатории", Income = 0})
+
+	-- 11. Суперкомпьютеры и био-грядки автофарма (+15/сек) (2 600 💎)
+	local s11 = Instance.new("Model", island)
+	makePart(s11, "SuperComp1", Vector3.new(4, 8, 5), labCenter * CFrame.new(-12, 5.2, 13), Color3.fromRGB(45, 50, 62), Enum.Material.Metal)
+	makePart(s11, "LabDesk", Vector3.new(10, 2.4, 4), labCenter * CFrame.new(-6, 2.4, -4), Color3.fromRGB(230, 235, 240), Enum.Material.SmoothPlastic)
+	makePart(s11, "BioBed", Vector3.new(8, 1.8, 14), labCenter * CFrame.new(10, 2.1, 6), Color3.fromRGB(105, 70, 42), Enum.Material.Wood)
+	for gIdx = -4, 4, 4 do
+		makePart(s11, "BioPlant_" .. gIdx, Vector3.new(2.2, 3, 2.2), labCenter * CFrame.new(10, 4.2, 6 + gIdx), Color3.fromRGB(55, 175, 75), Enum.Material.Grass)
+	end
+	table.insert(stages, {Model = s11, Price = 2600, Title = "11. Био-Оранжерея автофарма (+15/сек)", Income = 15})
+
+	-- 12. Плазменный синтезатор (+25/сек) (3 400 💎)
+	local s12 = Instance.new("Model", island)
+	makePart(s12, "SynthBase", Vector3.new(8, 2, 8), labCenter * CFrame.new(0, 2.2, 13), Color3.fromRGB(55, 62, 75), Enum.Material.Metal)
+	makePart(s12, "SynthCore", Vector3.new(3, 7, 3), labCenter * CFrame.new(0, 6.7, 13) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(60, 185, 235), Enum.Material.Glass)
+	table.insert(stages, {Model = s12, Price = 3400, Title = "12. Синтезатор кристаллов (+25/сек)", Income = 25})
+
+	-- 13. Крыша лаборатории и Квантовый обелиск (+35/сек) (4 400 💎)
+	local s13 = Instance.new("Model", island)
+	makePart(s13, "LabRoof", Vector3.new(38, 1.4, 46), labCenter * CFrame.new(0, 12.8, 0), Color3.fromRGB(55, 62, 75), Enum.Material.Slate)
+	makePart(s13, "QBase", Vector3.new(8, 4, 8), labCenter * CFrame.new(0, 15.5, 0), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	makePart(s13, "QPrism", Vector3.new(3.2, 10, 3.2), labCenter * CFrame.new(0, 22.5, 0) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(150, 95, 220), Enum.Material.Glass)
+	table.insert(stages, {Model = s13, Price = 4400, Title = "13. Крыша и Квантовый обелиск (+35/сек)", Income = 35})
+
+	-- 14. Кристальная Шахта-Карьер автофарма у южной дороги (+50/сек) (5 600 💎)
+	local mineCF = lookAtCenter * CFrame.new(-56, 4.6, 72)
+	local s14 = Instance.new("Model", island)
+	makePart(s14, "MinePad", Vector3.new(24, 1, 22), mineCF * CFrame.new(0, 0.5, 0), Color3.fromRGB(95, 100, 108), Enum.Material.Slate)
+	makePart(s14, "MineFrame1", Vector3.new(2, 11, 2), mineCF * CFrame.new(-7, 6, -6), Color3.fromRGB(60, 65, 75), Enum.Material.Metal)
+	makePart(s14, "MineFrame2", Vector3.new(2, 11, 2), mineCF * CFrame.new(7, 6, -6), Color3.fromRGB(60, 65, 75), Enum.Material.Metal)
+	makePart(s14, "MineBeam", Vector3.new(18, 2, 3), mineCF * CFrame.new(0, 12, -6), Color3.fromRGB(220, 170, 45), Enum.Material.Metal)
+	makePart(s14, "MineDrill", Vector3.new(2.5, 9, 2.5), mineCF * CFrame.new(0, 6.5, -6), Color3.fromRGB(140, 145, 155), Enum.Material.Metal)
+	makePart(s14, "MineOre1", Vector3.new(4, 5, 4), mineCF * CFrame.new(-4, 3, 4) * CFrame.Angles(0, math.rad(25), 0), Color3.fromRGB(45, 185, 235), Enum.Material.Glass)
+	makePart(s14, "MineOre2", Vector3.new(3.5, 4, 3.5), mineCF * CFrame.new(5, 2.5, 5) * CFrame.Angles(0, math.rad(-20), 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
+	table.insert(stages, {Model = s14, Price = 5600, Title = "14. Кристальная Шахта автофарма (+50/сек)", Income = 50})
+	-- КОМПЛЕКС 3: ЗОНА ОТДЫХА, МАЯК, ЭНЕРГО-ВЫШКА И ЗАЛ ТРОФЕЕВ (ЭТАПЫ 15–20)
+	local parkCenter = lookAtCenter * CFrame.new(-52, 4.6, -22)
+
+	-- 15. Летняя барбекю-терраса с барной стойкой (6 800 💎)
+	local s15 = Instance.new("Model", island)
+	makePart(s15, "DeckFloor", Vector3.new(26, 0.8, 22), parkCenter * CFrame.new(0, 0.4, 0), Color3.fromRGB(150, 100, 55), Enum.Material.WoodPlanks)
+	makePart(s15, "BarCounter", Vector3.new(13, 3.2, 3), parkCenter * CFrame.new(0, 2.4, 5), Color3.fromRGB(115, 72, 42), Enum.Material.Wood)
+	makePart(s15, "Grill", Vector3.new(4, 3, 2.5), parkCenter * CFrame.new(-8, 2.3, 5), Color3.fromRGB(40, 44, 50), Enum.Material.Metal)
+	for sIdx = -4, 4, 4 do
+		makePart(s15, "BarStool_" .. sIdx, Vector3.new(1.8, 2.2, 1.8), parkCenter * CFrame.new(sIdx, 1.9, 2), Color3.fromRGB(185, 65, 65), Enum.Material.SmoothPlastic)
+	end
+	table.insert(stages, {Model = s15, Price = 6800, Title = "15. Барбекю-терраса и бар", Income = 0})
+
+	-- 16. Открытый кинотеатр под звёздами (8 200 💎)
+	local s16 = Instance.new("Model", island)
+	makePart(s16, "CinemaFrame", Vector3.new(18, 10, 1.2), parkCenter * CFrame.new(-16, 5.8, -6) * CFrame.Angles(0, math.rad(35), 0), Color3.fromRGB(35, 38, 48), Enum.Material.Metal)
+	makePart(s16, "CinemaScreen", Vector3.new(16, 8.5, 0.4), parkCenter * CFrame.new(-16, 5.8, -5.5) * CFrame.Angles(0, math.rad(35), 0), Color3.fromRGB(55, 130, 200), Enum.Material.SmoothPlastic)
+	makePart(s16, "Pouf1", Vector3.new(4.5, 1.4, 4.5), parkCenter * CFrame.new(-8, 1.5, -12), Color3.fromRGB(220, 145, 45), Enum.Material.Fabric)
+	makePart(s16, "Pouf2", Vector3.new(4.5, 1.4, 4.5), parkCenter * CFrame.new(-13, 1.5, -15), Color3.fromRGB(55, 165, 105), Enum.Material.Fabric)
+	table.insert(stages, {Model = s16, Price = 8200, Title = "16. Кинотеатр под открытым небом", Income = 0})
+
+	-- 17. Мраморный Фонтан (+45/сек) (9 800 💎)
+	local s17 = Instance.new("Model", island)
+	makePart(s17, "FountainBowl", Vector3.new(15, 1.8, 15), lookAtCenter * CFrame.new(28, 5.5, -46), Color3.fromRGB(230, 235, 240), Enum.Material.Marble)
+	makePart(s17, "FountainWater", Vector3.new(13, 1.9, 13), lookAtCenter * CFrame.new(28, 5.6, -46), Color3.fromRGB(50, 180, 235), Enum.Material.Glass, 0.25)
+	makePart(s17, "FountainPillar", Vector3.new(3, 6.5, 3), lookAtCenter * CFrame.new(28, 8.7, -46), Color3.fromRGB(225, 185, 65), Enum.Material.Marble)
+	table.insert(stages, {Model = s17, Price = 9800, Title = "17. Мраморный Фонтан (+45/сек)", Income = 45})
+
+	-- 18. Смотровая башня-маяк у берега (+65/сек) (11 500 💎)
+	local lighthouseCF = lookAtCenter * CFrame.new(74, 4.6, -58)
+	local s18 = Instance.new("Model", island)
+	makePart(s18, "LHBase", Vector3.new(13, 9, 13), lighthouseCF * CFrame.new(0, 4.5, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Brick)
+	makePart(s18, "LHMid", Vector3.new(11, 9, 11), lighthouseCF * CFrame.new(0, 13.5, 0), Color3.fromRGB(195, 60, 65), Enum.Material.Brick)
+	makePart(s18, "LHTop", Vector3.new(9, 9, 9), lighthouseCF * CFrame.new(0, 22.5, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Brick)
+	makePart(s18, "LHBeam", Vector3.new(5.5, 5.5, 5.5), lighthouseCF * CFrame.new(0, 29.5, 0), Color3.fromRGB(255, 225, 120), Enum.Material.Neon)
+	makePart(s18, "LHRoof", Vector3.new(11, 2.5, 11), lighthouseCF * CFrame.new(0, 33.5, 0), Color3.fromRGB(45, 55, 78), Enum.Material.Metal)
+	table.insert(stages, {Model = s18, Price = 11500, Title = "18. Береговой Маяк (+65/сек)", Income = 65})
+
+	-- 19. Солнечная Энерго-Вышка автофарма на восточном крыле (+85/сек) (13 500 💎)
+	local solarCF = lookAtCenter * CFrame.new(72, 4.6, 56)
+	local s19 = Instance.new("Model", island)
+	makePart(s19, "SolarBase", Vector3.new(20, 1.2, 20), solarCF * CFrame.new(0, 0.6, 0), Color3.fromRGB(65, 72, 85), Enum.Material.Concrete)
+	makePart(s19, "SolarMast", Vector3.new(3, 16, 3), solarCF * CFrame.new(0, 8.6, 0), Color3.fromRGB(180, 185, 195), Enum.Material.Metal)
+	makePart(s19, "SolarPanel1", Vector3.new(16, 0.5, 7), solarCF * CFrame.new(0, 17, -4) * CFrame.Angles(math.rad(25), 0, 0), Color3.fromRGB(30, 85, 175), Enum.Material.Glass)
+	makePart(s19, "SolarPanel2", Vector3.new(16, 0.5, 7), solarCF * CFrame.new(0, 17, 4) * CFrame.Angles(math.rad(-25), 0, 0), Color3.fromRGB(30, 85, 175), Enum.Material.Glass)
+	table.insert(stages, {Model = s19, Price = 13500, Title = "19. Солнечная Энерго-Вышка (+85/сек)", Income = 85})
+
+	-- 20. Зал Трофеев и Золотых Монументов за особняком (+100/сек) (16 000 💎)
+	local hallCF = lookAtCenter * CFrame.new(26, 4.6, 74)
+	local s20 = Instance.new("Model", island)
+	makePart(s20, "HallFloor", Vector3.new(38, 1.2, 22), hallCF * CFrame.new(0, 0.6, 0), Color3.fromRGB(240, 242, 248), Enum.Material.Marble)
+	makePart(s20, "HallBack", Vector3.new(38, 11, 1.6), hallCF * CFrame.new(0, 6.7, 10.2), Color3.fromRGB(65, 72, 88), Enum.Material.SmoothPlastic)
+	makePart(s20, "HallRoof", Vector3.new(40, 1.4, 24), hallCF * CFrame.new(0, 12.8, 0), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	for tIdx = -1, 1 do
+		makePart(s20, "Ped_" .. tIdx, Vector3.new(5.5, 2.8, 5.5), hallCF * CFrame.new(tIdx * 11, 2.6, 2), Color3.fromRGB(45, 50, 62), Enum.Material.Marble)
+		makePart(s20, "Trophy_" .. tIdx, Vector3.new(2.5, 6, 2.5), hallCF * CFrame.new(tIdx * 11, 7, 2) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
+	end
+	table.insert(stages, {Model = s20, Price = 16000, Title = "20. Зал Трофеев (+100/сек)", Income = 100})
+	-- КОМПЛЕКС 4: ВЫСОКИЙ ЗАБОР, ТРИУМФАЛЬНЫЕ ВОРОТА И МОНУМЕНТ ИМПЕРИИ (ЭТАПЫ 21–24)
+
+	-- 21. Высокие боковые стены из камня с золотым карнизом (18 500 💎)
+	local s21 = Instance.new("Model", island)
+	makePart(s21, "WallWest", Vector3.new(2.5, 13, 188), lookAtCenter * CFrame.new(-94, 10.3, 10), Color3.fromRGB(225, 222, 215), Enum.Material.Brick)
+	makePart(s21, "CapWest", Vector3.new(3.2, 1.2, 188), lookAtCenter * CFrame.new(-94, 17.2, 10), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	makePart(s21, "WallEast", Vector3.new(2.5, 13, 188), lookAtCenter * CFrame.new(94, 10.3, 10), Color3.fromRGB(225, 222, 215), Enum.Material.Brick)
+	makePart(s21, "CapEast", Vector3.new(3.2, 1.2, 188), lookAtCenter * CFrame.new(94, 17.2, 10), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	table.insert(stages, {Model = s21, Price = 18500, Title = "21. Высокие боковые стены Империи", Income = 0})
+
+	-- 22. Задняя стена и Главные Триумфальные Ворота у пирса (21 500 💎)
+	local s22 = Instance.new("Model", island)
+	makePart(s22, "WallSouth", Vector3.new(190, 13, 2.5), lookAtCenter * CFrame.new(0, 10.3, 104), Color3.fromRGB(225, 222, 215), Enum.Material.Brick)
+	makePart(s22, "CapSouth", Vector3.new(190, 1.2, 3.2), lookAtCenter * CFrame.new(0, 17.2, 104), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	makePart(s22, "WallNorthL", Vector3.new(80, 13, 2.5), lookAtCenter * CFrame.new(-54, 10.3, -84), Color3.fromRGB(225, 222, 215), Enum.Material.Brick)
+	makePart(s22, "WallNorthR", Vector3.new(80, 13, 2.5), lookAtCenter * CFrame.new(54, 10.3, -84), Color3.fromRGB(225, 222, 215), Enum.Material.Brick)
+	makePart(s22, "GatePillarL", Vector3.new(5, 19, 5), lookAtCenter * CFrame.new(-11, 13.3, -84), Color3.fromRGB(235, 232, 225), Enum.Material.Marble)
+	makePart(s22, "GatePillarR", Vector3.new(5, 19, 5), lookAtCenter * CFrame.new(11, 13.3, -84), Color3.fromRGB(235, 232, 225), Enum.Material.Marble)
+	makePart(s22, "GateArch", Vector3.new(28, 3.5, 5.5), lookAtCenter * CFrame.new(0, 23.5, -84), Color3.fromRGB(55, 62, 78), Enum.Material.Metal)
+	makePart(s22, "GateCrest", Vector3.new(29, 1.2, 6), lookAtCenter * CFrame.new(0, 25.8, -84), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	table.insert(stages, {Model = s22, Price = 21500, Title = "22. Высокий периметр и Триумфальные Ворота", Income = 0})
+
+	-- 23. Четыре угловые сторожевые башни (25 000 💎)
+	local s23 = Instance.new("Model", island)
+	for sx = -1, 1, 2 do
+		for sz = -1, 1, 2 do
+			local zPos = (sz == -1) and -84 or 104
+			makePart(s23, "CornerTower", Vector3.new(9, 22, 9), lookAtCenter * CFrame.new(sx * 94, 14.8, zPos), Color3.fromRGB(215, 212, 205), Enum.Material.Brick)
+			makePart(s23, "TowerRoof", Vector3.new(11, 2.5, 11), lookAtCenter * CFrame.new(sx * 94, 27, zPos), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+		end
+	end
+	table.insert(stages, {Model = s23, Price = 25000, Title = "23. Угловые Сторожевые Башни", Income = 0})
+
+	-- 24. ФИНАЛЬНЫЙ МОНУМЕНТ ИМПЕРИИ (+150/сек!) (30 000 💎)
+	local s24 = Instance.new("Model", island)
+	makePart(s24, "FinalBase", Vector3.new(18, 4, 18), lookAtCenter * CFrame.new(-16, 6.6, 82), Color3.fromRGB(235, 232, 225), Enum.Material.Marble)
+	makePart(s24, "FinalRing", Vector3.new(20, 1.5, 20), lookAtCenter * CFrame.new(-16, 23, 82), Color3.fromRGB(215, 175, 55), Enum.Material.Metal)
+	makePart(s24, "FinalSpire", Vector3.new(3.5, 30, 3.5), lookAtCenter * CFrame.new(-16, 25, 82) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(235, 195, 55), Enum.Material.Metal)
+	table.insert(stages, {Model = s24, Price = 30000, Title = "24. МОНУМЕНТ ИМПЕРИИ (+150/сек)", Income = 150})
 	local btnPositions = {
-		baseCenter * CFrame.new(0, 0.4, -29),
+		baseCenter * CFrame.new(0, 0.4, -34),
 		baseCenter * CFrame.new(0, 1.5, 0),
-		baseCenter * CFrame.new(-6, 1.5, -8),
-		baseCenter * CFrame.new(8, 1.5, -2),
-		baseCenter * CFrame.new(6, 1.5, -12),
-		baseCenter * CFrame.new(0, 14.7, 2),
-		baseCenter * CFrame.new(-10, 14.7, 4),
-		baseCenter * CFrame.new(0, 14.7, -4)
+		baseCenter * CFrame.new(-8, 1.5, -10),
+		baseCenter * CFrame.new(10, 1.5, -2),
+		baseCenter * CFrame.new(8, 1.5, -14),
+		baseCenter * CFrame.new(0, 16.7, 2),
+		baseCenter * CFrame.new(-12, 16.7, 6),
+		baseCenter * CFrame.new(0, 16.7, -5),
+		labCenter * CFrame.new(0, 0.4, -26),
+		labCenter * CFrame.new(0, 1.5, 0),
+		labCenter * CFrame.new(-6, 1.5, 4),
+		labCenter * CFrame.new(6, 1.5, 4),
+		labCenter * CFrame.new(0, 1.5, -10),
+		mineCF * CFrame.new(0, 0.4, -14),
+		parkCenter * CFrame.new(0, 0.4, -15),
+		parkCenter * CFrame.new(-10, 1.1, -2),
+		lookAtCenter * CFrame.new(28, 4.9, -58),
+		lighthouseCF * CFrame.new(0, 0.4, -11),
+		solarCF * CFrame.new(0, 0.4, -13),
+		hallCF * CFrame.new(0, 0.4, -15),
+		lookAtCenter * CFrame.new(0, 4.9, -42),
+		lookAtCenter * CFrame.new(0, 4.9, -70),
+		lookAtCenter * CFrame.new(0, 4.9, -42),
+		lookAtCenter * CFrame.new(-16, 4.9, 68)
 	}
 
 	local buttons = {}
@@ -310,7 +522,6 @@ local function createFullIsland(owner, originPos, savedStage)
 		if g then g.Enabled = active end
 	end
 
-	-- Восстанавливаем все уже купленные этапы игрока при входе!
 	for idx, stInfo in ipairs(stages) do
 		local isAlreadyBuilt = (idx <= savedStage)
 		setStageVisible(stInfo.Model, isAlreadyBuilt)
@@ -318,7 +529,7 @@ local function createFullIsland(owner, originPos, savedStage)
 			passiveIncome += stInfo.Income
 		end
 
-		local btn = makePart(island, "BuildBtn_" .. idx, Vector3.new(6, 0.5, 6), btnPositions[idx], Color3.fromRGB(60, 255, 110), Enum.Material.Neon)
+		local btn = makePart(island, "BuildBtn_" .. idx, Vector3.new(6, 0.5, 6), btnPositions[idx], Color3.fromRGB(50, 200, 95), Enum.Material.SmoothPlastic)
 		btn.CanCollide = false
 		setLabel(btn, stInfo.Title .. " (" .. stInfo.Price .. " 💎)", Color3.fromRGB(100, 255, 130), 3, 55)
 		setBtnActive(btn, idx == (savedStage + 1))
@@ -343,7 +554,6 @@ local function createFullIsland(owner, originPos, savedStage)
 				playerStageProgress[owner.UserId] = idx
 				playSfx("BuyUpgrade", btn)
 
-				-- Сразу сохраняем прогресс стройки в облако!
 				task.spawn(function()
 					pcall(function()
 						islandStore:SetAsync("Stage_" .. owner.UserId, idx)
@@ -502,3 +712,4 @@ players.PlayerRemoving:Connect(function(player)
 		end
 	end
 end)
+
