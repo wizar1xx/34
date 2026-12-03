@@ -3,7 +3,6 @@ local repStorage = game:GetService("ReplicatedStorage")
 local player = players.LocalPlayer
 local adminEvent = repStorage:WaitForChild("AdminEvent")
 
--- Надёжно ждём атрибут IsAdmin до 10 секунд
 local waited = 0
 while not player:GetAttribute("IsAdmin") and waited < 10 do
 	task.wait(0.5)
@@ -108,6 +107,7 @@ local function addCmd(text, color, action, extra)
 	end)
 end
 
+addCmd("🏰 Построить остров FULL (Все 24 этапа)", Color3.fromRGB(45, 185, 95), "BuildFullIsland")
 addCmd("💎 Выдать +5 000 Кристаллов", Color3.fromRGB(40, 170, 100), "GiveCrystals", 5000)
 addCmd("🔄 Выдать +1 Rebirth (+1000 Fame)", Color3.fromRGB(220, 145, 30), "GiveRebirth", 1)
 addCmd("🌠 ИВЕНТ: Метеоритный Дождь (15 радужных)", Color3.fromRGB(180, 50, 210), "MeteorShower")

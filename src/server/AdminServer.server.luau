@@ -4,10 +4,9 @@ local debris = game:GetService("Debris")
 
 local adminEvent = repStorage:WaitForChild("AdminEvent")
 
--- ВПИШИ СЮДА СВОЙ USERID И USERID ДРУГА В КВАДРАТНЫХ СКОБКАХ:
 local ADMINS = {
-	[8284210867] = true, -- Замени 123456789 на свой UserId!
-	[987654321] = true  -- Замени 987654321 на UserId друга!
+	[8284210867] = true,
+	[987654321] = true
 }
 
 local function isAdmin(player)
@@ -20,7 +19,6 @@ players.PlayerAdded:Connect(function(player)
 	end
 end)
 
--- На случай если скрипт загрузился позже входа игрока
 for _, p in ipairs(players:GetPlayers()) do
 	if isAdmin(p) then
 		p:SetAttribute("IsAdmin", true)
@@ -55,6 +53,12 @@ adminEvent.OnServerEvent:Connect(function(player, action, targetText, extraData)
 
 	elseif action == "GiveRebirth" and leaderstats then
 		leaderstats.Rebirths.Value += 1
+
+	elseif action == "BuildFullIsland" then
+		local buildEvt = repStorage:FindFirstChild("AdminBuildFullIsland")
+		if buildEvt then
+			buildEvt:Fire(target)
+		end
 
 	elseif action == "SuperSpeed" and hum then
 		hum.WalkSpeed = (hum.WalkSpeed > 50) and 16 or 85

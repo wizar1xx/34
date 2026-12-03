@@ -68,7 +68,6 @@ local function buildHelicopter(owner, spawnCF)
 	local blade2 = makePart(heli, "Blade2", Vector3.new(1.1, 0.2, 22), spawnCF * CFrame.new(0, 3.8, -0.5), Color3.fromRGB(25, 28, 35), Enum.Material.Metal)
 	blade1.CanCollide = false
 	blade2.CanCollide = false
-
 	for _, p in ipairs(heli:GetChildren()) do
 		if p:IsA("BasePart") and p ~= body then
 			p.Massless = true
@@ -121,6 +120,11 @@ local function buildHelicopter(owner, spawnCF)
 			local steer = seat.SteerFloat
 			local lift = playerLift[pilot] or 0
 
+			-- Потолок высоты: не выше 170 стадов над уровнем воды!
+			if body.Position.Y > 170 and lift > 0 then
+				lift = 0
+			end
+
 			yaw -= steer * 2.2 * dt
 			local pitch = -throttle * math.rad(12)
 			bg.CFrame = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
@@ -129,6 +133,13 @@ local function buildHelicopter(owner, spawnCF)
 			if flatLook.Magnitude > 0.01 then flatLook = flatLook.Unit end
 
 			local moveVel = flatLook * (throttle * 85) + Vector3.new(0, lift * 45, 0)
+
+			-- Граница карты: если улетел дальше 950 стадов от центра — толкаем обратно к центру!
+			local flatPos = Vector3.new(body.Position.X, 0, body.Position.Z)
+			if flatPos.Magnitude > 950 then
+				moveVel = -flatPos.Unit * 65 + Vector3.new(0, math.min(0, moveVel.Y), 0)
+			end
+
 			bv.Velocity = bv.Velocity:Lerp(moveVel, math.min(1, dt * 5))
 		else
 			rotorSpeed = math.max(0, rotorSpeed - 12 * dt)
