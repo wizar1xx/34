@@ -127,13 +127,13 @@ local function createBoardStand(name, cf, titleText, accentColor)
 	return rows
 end
 
--- Строго по двум углам площади, лицом к центру!
+-- Строго по двум углам площади, экранами (Front = -Z) прямо в центр!
 local leftCornerPos = plaza.Position + Vector3.new(-38, 0.5, -34)
 local rightCornerPos = plaza.Position + Vector3.new(38, 0.5, -34)
 local lookTarget = plaza.Position + Vector3.new(0, 0.5, 0)
 
-local leftCornerCF = CFrame.lookAt(leftCornerPos, lookTarget) * CFrame.Angles(0, math.rad(180), 0)
-local rightCornerCF = CFrame.lookAt(rightCornerPos, lookTarget) * CFrame.Angles(0, math.rad(180), 0)
+local leftCornerCF = CFrame.lookAt(leftCornerPos, lookTarget)
+local rightCornerCF = CFrame.lookAt(rightCornerPos, lookTarget)
 
 local serverRows = createBoardStand("ServerTop", leftCornerCF, "🏆 ТОП СЕРВЕРА", Color3.fromRGB(45, 155, 235))
 local worldRows = createBoardStand("WorldTop", rightCornerCF, "🌍 ТОП МИРА (ВСЕ ВРЕМЯ)", Color3.fromRGB(235, 170, 35))

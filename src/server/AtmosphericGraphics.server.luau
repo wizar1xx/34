@@ -5,6 +5,10 @@ pcall(function()
 	lighting.Technology = Enum.Technology.Future
 end)
 
+pcall(function()
+	workspace.Terrain.Decoration = false
+end)
+
 lighting.ClockTime = 14.5
 lighting.GeographicLatitude = 55
 lighting.Brightness = 1.05
@@ -44,7 +48,6 @@ sky.SkyboxRt = "rbxassetid://600833862"
 sky.SkyboxUp = "rbxassetid://600835177"
 sky.Parent = lighting
 
--- Высокий порог Bloom: снег и мрамор больше НИКОГДА не слепят белым!
 local bloom = Instance.new("BloomEffect")
 bloom.Intensity = 0.28
 bloom.Size = 20
@@ -61,7 +64,15 @@ cc.Parent = lighting
 local function styleWorldPart(obj)
 	if not obj or not obj:IsA("BasePart") then return end
 
-	if obj.Material == Enum.Material.Grass and obj.Name ~= "Leaf1" and obj.Name ~= "Leaf2" and not string.find(obj.Name, "Crown") and obj.Name ~= "Bush" then
+	local hub = workspace:FindFirstChild("CentralTreasureIsland")
+	if hub and obj:IsDescendantOf(hub) then
+		if obj.Name == "Bush" or obj.Name == "Flower1" or obj.Name == "Flower2" then
+			obj:Destroy()
+			return
+		end
+	end
+
+	if obj.Material == Enum.Material.Grass and obj.Name ~= "Leaf1" and obj.Name ~= "Leaf2" and not string.find(obj.Name, "Crown") then
 		obj.Material = Enum.Material.Snow
 		obj.Color = Color3.fromRGB(165, 174, 188)
 	elseif obj.Material == Enum.Material.Sand then
@@ -69,7 +80,7 @@ local function styleWorldPart(obj)
 		obj.Color = Color3.fromRGB(150, 160, 175)
 	elseif obj.Material == Enum.Material.Marble then
 		obj.Color = Color3.fromRGB(185, 192, 204)
-	elseif string.find(obj.Name, "Crown") or obj.Name == "Leaf1" or obj.Name == "Leaf2" or obj.Name == "Bush" then
+	elseif string.find(obj.Name, "Crown") or obj.Name == "Leaf1" or obj.Name == "Leaf2" then
 		obj.Color = Color3.fromRGB(54, 72, 62)
 	end
 
@@ -169,7 +180,6 @@ for _, p in ipairs(players:GetPlayers()) do
 	attachSnowToPlayer(p)
 end
 
--- Длинный день и короткая ночь
 task.spawn(function()
 	while task.wait(0.2) do
 		local t = lighting.ClockTime
