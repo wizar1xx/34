@@ -1,5 +1,4 @@
 local players = game:GetService("Players")
-local lighting = game:GetService("Lighting")
 local runService = game:GetService("RunService")
 local dataStoreService = game:GetService("DataStoreService")
 local repStorage = game:GetService("ReplicatedStorage")
@@ -19,12 +18,6 @@ local function playSfx(name, part)
 		SoundManager.Play(name, part)
 	end
 end
-
-task.spawn(function()
-	while task.wait(0.2) do
-		lighting.ClockTime = (lighting.ClockTime + 0.015) % 24
-	end
-end)
 
 local REALISTIC_COATS = {
 	{Label = "Рыжий", Color = Color3.fromRGB(210, 125, 65)},
@@ -236,6 +229,7 @@ local function equipPetVisual(player, petData)
 		addPetPart(petModel, body, Vector3.new(0.32, 0.32, 0.9), CFrame.new(0, -0.25, 1.35) * CFrame.Angles(math.rad(35), 0, 0), mainColor)
 		addPetPart(petModel, body, Vector3.new(0.28, 0.75, 0.28), CFrame.new(0, 0.25, 1.72) * CFrame.Angles(math.rad(-15), 0, 0), mainColor)
 	end
+
 	if isTopCat then
 		addPetPart(petModel, body, Vector3.new(0.95, 0.4, 0.95), CFrame.new(0, 1.05, 0), Color3.fromRGB(245, 195, 45), Enum.Material.Metal)
 		local hl = Instance.new("Highlight")
@@ -245,12 +239,6 @@ local function equipPetVisual(player, petData)
 		hl.OutlineColor = Color3.fromRGB(255, 235, 120)
 		hl.OutlineTransparency = 0.1
 		hl.Parent = petModel
-
-		local auraLight = Instance.new("PointLight")
-		auraLight.Color = Color3.fromRGB(255, 215, 95)
-		auraLight.Brightness = 0.9
-		auraLight.Range = 14
-		auraLight.Parent = body
 	end
 
 	for sx = -1, 1, 2 do
@@ -260,9 +248,10 @@ local function equipPetVisual(player, petData)
 	end
 
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.new(0, 220, 0, 44)
-	gui.StudsOffset = Vector3.new(0, 2.5, 0)
-	gui.AlwaysOnTop = true
+	gui.Size = UDim2.new(0, 135, 0, 26)
+	gui.StudsOffset = Vector3.new(0, 2.2, 0)
+	gui.MaxDistance = 30
+	gui.AlwaysOnTop = false
 	gui.Parent = body
 
 	local lbl = Instance.new("TextLabel")
@@ -372,10 +361,10 @@ local function setupEggStand(owner, island)
 		egg.Parent = island
 
 		local gui = Instance.new("BillboardGui")
-		gui.Size = UDim2.new(0, 210, 0, 48)
-		gui.StudsOffset = Vector3.new(0, 3.8, 0)
-		gui.MaxDistance = 50
-		gui.AlwaysOnTop = true
+		gui.Size = UDim2.new(0, 150, 0, 34)
+		gui.StudsOffset = Vector3.new(0, 3.6, 0)
+		gui.MaxDistance = 35
+		gui.AlwaysOnTop = false
 		gui.Parent = egg
 
 		local lbl = Instance.new("TextLabel")

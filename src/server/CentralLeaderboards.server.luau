@@ -7,8 +7,11 @@ local hub = workspace:WaitForChild("CentralTreasureIsland", 15)
 local plaza = hub and hub:FindFirstChild("HubPlaza", 10)
 if not plaza then return end
 
-local oldBoards = workspace:FindFirstChild("CentralLeaderboardBoards")
-if oldBoards then oldBoards:Destroy() end
+for _, old in ipairs(workspace:GetChildren()) do
+	if old.Name == "CentralLeaderboardBoards" then
+		old:Destroy()
+	end
+end
 
 local boardsModel = Instance.new("Model", workspace)
 boardsModel.Name = "CentralLeaderboardBoards"
@@ -23,7 +26,7 @@ end
 local function createBoardStand(name, cf, titleText, accentColor)
 	local stand = Instance.new("Part")
 	stand.Name = name .. "_Base"
-	stand.Size = Vector3.new(14, 1.2, 3)
+	stand.Size = Vector3.new(13, 1.2, 3)
 	stand.CFrame = cf * CFrame.new(0, 0.6, 0)
 	stand.Color = Color3.fromRGB(45, 52, 68)
 	stand.Material = Enum.Material.Marble
@@ -32,17 +35,16 @@ local function createBoardStand(name, cf, titleText, accentColor)
 
 	local screen = Instance.new("Part")
 	screen.Name = name .. "_Screen"
-	screen.Size = Vector3.new(13, 14.5, 1.2)
-	screen.CFrame = cf * CFrame.new(0, 8.4, 0)
+	screen.Size = Vector3.new(12, 13.5, 1.2)
+	screen.CFrame = cf * CFrame.new(0, 7.9, 0)
 	screen.Color = Color3.fromRGB(22, 26, 38)
 	screen.Material = Enum.Material.SmoothPlastic
 	screen.Anchored = true
 	screen.Parent = boardsModel
 
-	-- Золотая/неоновая рамка вокруг экрана
 	local frameTop = Instance.new("Part")
-	frameTop.Size = Vector3.new(13.8, 0.8, 1.6)
-	frameTop.CFrame = cf * CFrame.new(0, 15.8, 0)
+	frameTop.Size = Vector3.new(12.8, 0.8, 1.6)
+	frameTop.CFrame = cf * CFrame.new(0, 14.8, 0)
 	frameTop.Color = accentColor
 	frameTop.Material = Enum.Material.Metal
 	frameTop.Anchored = true
@@ -61,7 +63,7 @@ local function createBoardStand(name, cf, titleText, accentColor)
 	bg.Parent = sGui
 
 	local header = Instance.new("TextLabel")
-	header.Size = UDim2.new(1, -16, 0, 56)
+	header.Size = UDim2.new(1, -16, 0, 52)
 	header.Position = UDim2.new(0, 8, 0, 8)
 	header.BackgroundColor3 = accentColor
 	header.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -72,18 +74,18 @@ local function createBoardStand(name, cf, titleText, accentColor)
 	Instance.new("UICorner", header).CornerRadius = UDim.new(0, 10)
 
 	local listFrame = Instance.new("Frame")
-	listFrame.Size = UDim2.new(1, -20, 1, -76)
-	listFrame.Position = UDim2.new(0, 10, 0, 70)
+	listFrame.Size = UDim2.new(1, -20, 1, -72)
+	listFrame.Position = UDim2.new(0, 10, 0, 66)
 	listFrame.BackgroundTransparency = 1
 	listFrame.Parent = bg
 
 	local layout = Instance.new("UIListLayout", listFrame)
-	layout.Padding = UDim.new(0, 5)
+	layout.Padding = UDim.new(0, 4)
 
 	local rows = {}
 	for i = 1, 10 do
 		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, 0, 0, 44)
+		row.Size = UDim2.new(1, 0, 0, 41)
 		row.BackgroundColor3 = (i == 1) and Color3.fromRGB(65, 55, 25) or Color3.fromRGB(28, 35, 52)
 		row.Parent = listFrame
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
@@ -92,7 +94,7 @@ local function createBoardStand(name, cf, titleText, accentColor)
 		rankLbl.Size = UDim2.new(0.16, 0, 1, 0)
 		rankLbl.BackgroundTransparency = 1
 		rankLbl.Font = Enum.Font.GothamBlack
-		rankLbl.TextSize = 22
+		rankLbl.TextSize = 20
 		rankLbl.TextColor3 = (i == 1 and Color3.fromRGB(255, 215, 55)) or (i == 2 and Color3.fromRGB(215, 225, 235)) or (i == 3 and Color3.fromRGB(215, 145, 85)) or Color3.fromRGB(160, 175, 200)
 		rankLbl.Text = (i == 1 and "🥇") or (i == 2 and "🥈") or (i == 3 and "🥉") or ("#" .. i)
 		rankLbl.Parent = row
@@ -102,7 +104,7 @@ local function createBoardStand(name, cf, titleText, accentColor)
 		nameLbl.Position = UDim2.new(0.16, 0, 0, 0)
 		nameLbl.BackgroundTransparency = 1
 		nameLbl.Font = Enum.Font.GothamBold
-		nameLbl.TextSize = 20
+		nameLbl.TextSize = 19
 		nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 		nameLbl.TextColor3 = Color3.fromRGB(245, 248, 255)
 		nameLbl.Text = "—"
@@ -113,7 +115,7 @@ local function createBoardStand(name, cf, titleText, accentColor)
 		valLbl.Position = UDim2.new(0.66, 0, 0, 0)
 		valLbl.BackgroundTransparency = 1
 		valLbl.Font = Enum.Font.GothamBlack
-		valLbl.TextSize = 19
+		valLbl.TextSize = 18
 		valLbl.TextXAlignment = Enum.TextXAlignment.Right
 		valLbl.TextColor3 = Color3.fromRGB(95, 235, 135)
 		valLbl.Text = ""
@@ -125,10 +127,16 @@ local function createBoardStand(name, cf, titleText, accentColor)
 	return rows
 end
 
--- Ставим оба стенда на восточной стороне площади (лицом к центру площади)
-local eastCF = plaza.CFrame * CFrame.new(24, 0.5, 0) * CFrame.Angles(0, math.rad(90), 0)
-local serverRows = createBoardStand("ServerTop", eastCF * CFrame.new(-8.5, 0, 0), "🏆 ТОП СЕРВЕРА", Color3.fromRGB(45, 155, 235))
-local worldRows = createBoardStand("WorldTop", eastCF * CFrame.new(8.5, 0, 0), "🌍 ТОП МИРА (ВСЕ ВРЕМЯ)", Color3.fromRGB(235, 170, 35))
+-- Строго по двум углам площади, лицом к центру!
+local leftCornerPos = plaza.Position + Vector3.new(-38, 0.5, -34)
+local rightCornerPos = plaza.Position + Vector3.new(38, 0.5, -34)
+local lookTarget = plaza.Position + Vector3.new(0, 0.5, 0)
+
+local leftCornerCF = CFrame.lookAt(leftCornerPos, lookTarget) * CFrame.Angles(0, math.rad(180), 0)
+local rightCornerCF = CFrame.lookAt(rightCornerPos, lookTarget) * CFrame.Angles(0, math.rad(180), 0)
+
+local serverRows = createBoardStand("ServerTop", leftCornerCF, "🏆 ТОП СЕРВЕРА", Color3.fromRGB(45, 155, 235))
+local worldRows = createBoardStand("WorldTop", rightCornerCF, "🌍 ТОП МИРА (ВСЕ ВРЕМЯ)", Color3.fromRGB(235, 170, 35))
 
 local nameCache = {}
 local function getNameFromId(userId)
@@ -144,7 +152,6 @@ local function getNameFromId(userId)
 	return "Игрок #" .. userId
 end
 
--- 1. Обновление Лидерборда Сервера каждые 4 секунды
 task.spawn(function()
 	while task.wait(4) do
 		local list = {}
@@ -175,14 +182,12 @@ task.spawn(function()
 	end
 end)
 
--- 2. Сохранение и обновление Глобального Лидерборда Мира каждые 25 секунд
 local function refreshWorldLeaderboard()
 	for _, p in ipairs(players:GetPlayers()) do
 		if p.UserId > 0 then
 			local ls = p:FindFirstChild("leaderstats")
 			local cr = ls and ls:FindFirstChild("Crystals") and ls.Crystals.Value or 0
 			local rb = ls and ls:FindFirstChild("Rebirths") and ls.Rebirths.Value or 0
-			-- Кодируем прогресс в целое число для OrderedDataStore
 			local score = rb * 1000000 + math.min(999999, math.floor(cr / 1000))
 			if score > 0 then
 				pcall(function()

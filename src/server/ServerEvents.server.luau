@@ -48,9 +48,10 @@ local function makeCrystalDrop(pos, value, color, size, lifeTime)
 	shard.Parent = cr
 
 	local gui = Instance.new("BillboardGui", cr)
-	gui.Size = UDim2.new(0, 160, 0, 38)
-	gui.StudsOffset = Vector3.new(0, 3.2, 0)
-	gui.AlwaysOnTop = true
+	gui.Size = UDim2.new(0, 110, 0, 24)
+	gui.StudsOffset = Vector3.new(0, 3.0, 0)
+	gui.MaxDistance = 35
+	gui.AlwaysOnTop = false
 
 	local lbl = Instance.new("TextLabel", gui)
 	lbl.Size = UDim2.new(1, 0, 1, 0)
@@ -129,13 +130,12 @@ local function createMeteorModel(startPos)
 	model.Parent = workspace
 	return model, core, subParts
 end
-
 local function runMeteorBossEvent()
 	local hubPos = getHubPosition()
-	local landPos = hubPos + Vector3.new(18, 4.5, 18)
+	local landPos = hubPos + Vector3.new(68, 4.5, 68)
 	local skyPos = landPos + Vector3.new(-65, 220, -65)
 
-	eventRemote:FireAllClients("Start", "☄️ МЕТЕОРИТ ПАДАЕТ НА ЦЕНТРАЛЬНЫЙ ОСТРОВ!", 65)
+	eventRemote:FireAllClients("Start", "☄️ Метеорит упал на поляну!", 65)
 
 	local meteorModel, core, subParts = createMeteorModel(skyPos)
 
@@ -166,9 +166,10 @@ local function runMeteorBossEvent()
 	local hp = maxHp
 
 	local gui = Instance.new("BillboardGui", core)
-	gui.Size = UDim2.new(0, 270, 0, 56)
-	gui.StudsOffset = Vector3.new(0, 8.5, 0)
-	gui.AlwaysOnTop = true
+	gui.Size = UDim2.new(0, 145, 0, 30)
+	gui.StudsOffset = Vector3.new(0, 7.5, 0)
+	gui.MaxDistance = 38
+	gui.AlwaysOnTop = false
 
 	local lbl = Instance.new("TextLabel", gui)
 	lbl.Size = UDim2.new(1, 0, 1, 0)
@@ -177,7 +178,7 @@ local function runMeteorBossEvent()
 	lbl.TextColor3 = Color3.fromRGB(255, 195, 95)
 	lbl.Font = Enum.Font.GothamBlack
 	lbl.TextScaled = true
-	lbl.Text = string.format("☄️ БОСС-МЕТЕОРИТ\nHP: %d / %d (Бей киркой!)", hp, maxHp)
+	lbl.Text = string.format("☄️ МЕТЕОРИТ (%d/%d)", hp, maxHp)
 
 	local defeated = false
 	local function onHit(miner)
@@ -192,16 +193,16 @@ local function runMeteorBossEvent()
 		end
 
 		playSfx("MineHit", core)
-		lbl.Text = string.format("☄️ БОСС-МЕТЕОРИТ\nHP: %d / %d", hp, maxHp)
+		lbl.Text = string.format("☄️ МЕТЕОРИТ (%d/%d)", hp, maxHp)
 
 		if hp <= 0 then
 			defeated = true
 			playSfx("Rebirth", core)
-			eventRemote:FireAllClients("Start", "🎉 МЕТЕОРИТ РАЗБИТ! Успей собрать награду за 20 сек!", 20)
+			eventRemote:FireAllClients("Start", "🎉 Метеорит разбит! Награда 20 сек!", 20)
 
-			for i = 1, 16 do
-				local angle = math.rad(i * (360 / 16))
-				local dist = math.random(10, 32)
+			for i = 1, 14 do
+				local angle = math.rad(i * (360 / 14))
+				local dist = math.random(8, 24)
 				local dropPos = landPos + Vector3.new(math.cos(angle) * dist, -2.5, math.sin(angle) * dist)
 				makeCrystalDrop(dropPos, 120, Color3.fromRGB(255, 205, 55), Vector3.new(2.6, 4.4, 2.6), 20)
 			end
@@ -228,7 +229,7 @@ end
 
 local function runTreasureRainEvent()
 	local hubPos = getHubPosition()
-	eventRemote:FireAllClients("Start", "🌈 ИВЕНТ: РАДУЖНЫЙ ДОЖДЬ СОКРОВИЩ НА ЦЕНТРАЛЬНОМ ОСТРОВЕ!", 40)
+	eventRemote:FireAllClients("Start", "🌈 Радужный дождь сокровищ!", 40)
 
 	local palette = {
 		Color3.fromRGB(255, 75, 95),
@@ -239,19 +240,19 @@ local function runTreasureRainEvent()
 	}
 
 	task.spawn(function()
-		for i = 1, 25 do
+		for i = 1, 20 do
 			local rx = math.random(-65, 65)
 			local rz = math.random(-65, 65)
 			local col = palette[math.random(1, #palette)]
-			makeCrystalDrop(hubPos + Vector3.new(rx, 1.5, rz), 75, col, nil, 25)
-			task.wait(1.4)
+			makeCrystalDrop(hubPos + Vector3.new(rx, 1.5, rz), 75, col, nil, 20)
+			task.wait(1.6)
 		end
 		eventRemote:FireAllClients("End")
 	end)
 end
 
 local function runCosmicEvent()
-	eventRemote:FireAllClients("Start", "🚀 ИВЕНТ: КОСМИЧЕСКАЯ ГРАВИТАЦИЯ И ТУРБО-БЕГ НА 45 СЕК!", 45)
+	eventRemote:FireAllClients("Start", "🚀 Космическая гравитация и турбо-бег!", 45)
 	workspace.Gravity = 65
 
 	for _, p in ipairs(players:GetPlayers()) do
@@ -273,11 +274,11 @@ local EVENT_ROTATION = {runMeteorBossEvent, runTreasureRainEvent, runCosmicEvent
 local eventIdx = 1
 
 task.spawn(function()
-	task.wait(30)
+	task.wait(180)
 	while true do
 		local fn = EVENT_ROTATION[eventIdx]
 		eventIdx = (eventIdx % #EVENT_ROTATION) + 1
 		pcall(fn)
-		task.wait(300)
+		task.wait(720)
 	end
 end)

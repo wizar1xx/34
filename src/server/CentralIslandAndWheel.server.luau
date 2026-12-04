@@ -1,3 +1,5 @@
+if workspace:GetAttribute("CentralIslandLocked") then return end
+workspace:SetAttribute("CentralIslandLocked", true)
 local players = game:GetService("Players")
 local repStorage = game:GetService("ReplicatedStorage")
 
@@ -40,9 +42,9 @@ end
 
 local function setLabel(part, text, color, offsetY, maxDist)
 	local gui = part:FindFirstChildOfClass("BillboardGui") or Instance.new("BillboardGui")
-	gui.Size = UDim2.new(0, 220, 0, 46)
+	gui.Size = UDim2.new(0, 210, 0, 44)
 	gui.StudsOffset = Vector3.new(0, offsetY or 3.5, 0)
-	gui.MaxDistance = maxDist or 45
+	gui.MaxDistance = maxDist or 42
 	gui.AlwaysOnTop = false
 	gui.Parent = part
 
@@ -99,13 +101,21 @@ end
 local function buildLamp(parent, cf)
 	makePart(parent, "Base", Vector3.new(1.5, 0.8, 1.5), cf * CFrame.new(0, 0.4, 0), Color3.fromRGB(55, 62, 75), Enum.Material.Metal)
 	makePart(parent, "Post", Vector3.new(0.6, 8.5, 0.6), cf * CFrame.new(0, 4.25, 0), Color3.fromRGB(40, 46, 58), Enum.Material.Metal)
-	local bulb = makePart(parent, "Bulb", Vector3.new(1.4, 1.5, 1.4), cf * CFrame.new(0, 9.1, 0), Color3.fromRGB(255, 235, 175), Enum.Material.SmoothPlastic)
+	local bulb = makePart(parent, "Bulb", Vector3.new(1.4, 1.5, 1.4), cf * CFrame.new(0, 9.1, 0), Color3.fromRGB(240, 232, 205), Enum.Material.Neon)
 	makePart(parent, "Cap", Vector3.new(2, 0.45, 2), cf * CFrame.new(0, 10, 0), Color3.fromRGB(40, 46, 58), Enum.Material.Metal)
 	local pl = Instance.new("PointLight", bulb)
-	pl.Color = Color3.fromRGB(255, 225, 165)
-	pl.Brightness = 0.85
-	pl.Range = 30
+	pl.Color = Color3.fromRGB(255, 232, 185)
+	pl.Brightness = 1.15
+	pl.Range = 36
 end
+
+-- Удаляем любые старые копии острова, чтобы объекты НИКОГДА не двоились!
+for _, old in ipairs(workspace:GetChildren()) do
+	if old.Name == "CentralTreasureIsland" then
+		old:Destroy()
+	end
+end
+
 local zone = workspace:WaitForChild("CrystalZone", 10)
 local hubX = zone and zone.Position.X or 0
 local hubZ = zone and zone.Position.Z or 0
@@ -119,10 +129,10 @@ hubModel.Name = "CentralTreasureIsland"
 hubModel.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
 local centerCF = CFrame.new(hubX, waterY, hubZ)
-makePart(hubModel, "HubSand", Vector3.new(230, 3, 230), centerCF * CFrame.new(0, 0.5, 0), Color3.fromRGB(240, 215, 145), Enum.Material.Sand)
-makePart(hubModel, "HubGrass1", Vector3.new(204, 2, 204), centerCF * CFrame.new(0, 2.2, 0), Color3.fromRGB(64, 172, 68), Enum.Material.Grass)
-makePart(hubModel, "HubPlaza", Vector3.new(72, 0.6, 72), centerCF * CFrame.new(0, 3.4, 0), Color3.fromRGB(232, 236, 242), Enum.Material.Marble)
-makePart(hubModel, "HubGoldRing", Vector3.new(76, 0.45, 76), centerCF * CFrame.new(0, 3.3, 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
+makePart(hubModel, "HubSand", Vector3.new(230, 3, 230), centerCF * CFrame.new(0, 0.5, 0), Color3.fromRGB(160, 168, 182), Enum.Material.Snow)
+makePart(hubModel, "HubGrass1", Vector3.new(204, 2, 204), centerCF * CFrame.new(0, 2.2, 0), Color3.fromRGB(170, 178, 192), Enum.Material.Snow)
+makePart(hubModel, "HubPlaza", Vector3.new(96, 0.6, 96), centerCF * CFrame.new(0, 3.4, 0), Color3.fromRGB(185, 192, 204), Enum.Material.Marble)
+makePart(hubModel, "HubGoldRing", Vector3.new(100, 0.45, 100), centerCF * CFrame.new(0, 3.3, 0), Color3.fromRGB(215, 170, 45), Enum.Material.Metal)
 
 if zone then
 	zone.CFrame = centerCF * CFrame.new(0, 3.6, 0)
@@ -213,11 +223,12 @@ task.spawn(function()
 	end
 end)
 
-local fCF = centerCF * CFrame.new(0, 3.7, 18)
-makePart(hubModel, "FountainBowl", Vector3.new(18, 1.8, 18), fCF * CFrame.new(0, 0.9, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
-makePart(hubModel, "FountainWater", Vector3.new(15.5, 1.9, 15.5), fCF * CFrame.new(0, 1.0, 0), Color3.fromRGB(45, 185, 240), Enum.Material.Glass, 0.25)
-makePart(hubModel, "FountainPillar", Vector3.new(3.2, 6.5, 3.2), fCF * CFrame.new(0, 4.1, 0), Color3.fromRGB(235, 190, 55), Enum.Material.Marble)
-makePart(hubModel, "FountainTopBowl", Vector3.new(8, 1, 8), fCF * CFrame.new(0, 7.2, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
+-- Просторная площадь 96x96: фонтан отодвинут на юг (Z = +34), центр свободен!
+local fCF = centerCF * CFrame.new(0, 3.7, 34)
+makePart(hubModel, "FountainBowl", Vector3.new(15, 1.8, 15), fCF * CFrame.new(0, 0.9, 0), Color3.fromRGB(185, 192, 204), Enum.Material.Marble)
+makePart(hubModel, "FountainWater", Vector3.new(12.5, 1.9, 12.5), fCF * CFrame.new(0, 1.0, 0), Color3.fromRGB(45, 175, 230), Enum.Material.Glass, 0.25)
+makePart(hubModel, "FountainPillar", Vector3.new(2.8, 6.0, 2.8), fCF * CFrame.new(0, 3.9, 0), Color3.fromRGB(220, 175, 45), Enum.Material.Marble)
+makePart(hubModel, "FountainTopBowl", Vector3.new(7, 1, 7), fCF * CFrame.new(0, 6.8, 0), Color3.fromRGB(185, 192, 204), Enum.Material.Marble)
 
 local barCF = centerCF * CFrame.new(-46, 3.2, 88)
 makePart(hubModel, "BarDeck", Vector3.new(24, 0.7, 18), barCF * CFrame.new(0, 0.35, 0), Color3.fromRGB(145, 95, 50), Enum.Material.WoodPlanks)
@@ -235,13 +246,13 @@ end
 for rot = 0, 270, 90 do
 	local dirCF = centerCF * CFrame.Angles(0, math.rad(rot), 0)
 	makePart(hubModel, "HubPier_" .. rot, Vector3.new(12, 1, 36), dirCF * CFrame.new(0, 2.5, -124), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
-	makePart(hubModel, "HubRoad_" .. rot, Vector3.new(12, 0.4, 70), dirCF * CFrame.new(0, 3.35, -71), Color3.fromRGB(155, 150, 142), Enum.Material.Cobblestone)
-	buildLamp(hubModel, dirCF * CFrame.new(-8, 3.2, -96))
-	buildLamp(hubModel, dirCF * CFrame.new(8, 3.2, -96))
-	buildLamp(hubModel, dirCF * CFrame.new(-8, 3.2, -52))
-	buildLamp(hubModel, dirCF * CFrame.new(8, 3.2, -52))
-	buildBench(hubModel, dirCF * CFrame.new(-10.5, 3.2, -74) * CFrame.Angles(0, math.rad(-90), 0))
-	buildBench(hubModel, dirCF * CFrame.new(10.5, 3.2, -74) * CFrame.Angles(0, math.rad(90), 0))
+	makePart(hubModel, "HubRoad_" .. rot, Vector3.new(12, 0.4, 56), dirCF * CFrame.new(0, 3.35, -78), Color3.fromRGB(155, 150, 142), Enum.Material.Cobblestone)
+	buildLamp(hubModel, dirCF * CFrame.new(-8, 3.2, -98))
+	buildLamp(hubModel, dirCF * CFrame.new(8, 3.2, -98))
+	buildLamp(hubModel, dirCF * CFrame.new(-8, 3.2, -56))
+	buildLamp(hubModel, dirCF * CFrame.new(8, 3.2, -56))
+	buildBench(hubModel, dirCF * CFrame.new(-10.5, 3.2, -76) * CFrame.Angles(0, math.rad(-90), 0))
+	buildBench(hubModel, dirCF * CFrame.new(10.5, 3.2, -76) * CFrame.Angles(0, math.rad(90), 0))
 	makePart(hubModel, "Lounger", Vector3.new(3.2, 0.7, 7), dirCF * CFrame.new(18, 2.3, -108), Color3.fromRGB(235, 115, 45), Enum.Material.SmoothPlastic)
 	makePart(hubModel, "UmbPole", Vector3.new(0.4, 7, 0.4), dirCF * CFrame.new(22, 5.2, -108), Color3.fromRGB(165, 170, 180), Enum.Material.Metal)
 	makePart(hubModel, "UmbTop", Vector3.new(8, 0.5, 8), dirCF * CFrame.new(22, 8.6, -108), Color3.fromRGB(245, 200, 45), Enum.Material.SmoothPlastic)
@@ -251,7 +262,7 @@ for rot = 0, 270, 90 do
 end
 
 for side = -1, 1, 2 do
-	local pondCF = centerCF * CFrame.new(side * 58, 3.2, -44)
+	local pondCF = centerCF * CFrame.new(side * 64, 3.2, -52)
 	makePart(hubModel, "PondRim", Vector3.new(24, 0.8, 20), pondCF, Color3.fromRGB(130, 135, 142), Enum.Material.Cobblestone)
 	makePart(hubModel, "PondWater", Vector3.new(20, 0.9, 16), pondCF * CFrame.new(0, 0.1, 0), Color3.fromRGB(45, 165, 230), Enum.Material.Glass, 0.25)
 	makePart(hubModel, "PondBridge", Vector3.new(5, 0.6, 22), pondCF * CFrame.new(0, 0.7, 0), Color3.fromRGB(135, 88, 48), Enum.Material.WoodPlanks)
@@ -260,39 +271,47 @@ end
 local flowerColors = {Color3.fromRGB(255, 90, 110), Color3.fromRGB(255, 215, 60), Color3.fromRGB(110, 185, 255)}
 for sx = -1, 1, 2 do
 	for sz = -1, 1, 2 do
-		buildLushPalm(hubModel, centerCF * CFrame.new(sx * 90, 3.2, sz * 90))
-		buildLushPalm(hubModel, centerCF * CFrame.new(sx * 64, 3.2, sz * 92))
-		buildTree(hubModel, centerCF * CFrame.new(sx * 74, 3.2, sz * 64))
-		buildTree(hubModel, centerCF * CFrame.new(sx * 46, 3.2, sz * 46))
-		buildBush(hubModel, centerCF * CFrame.new(sx * 38, 3.4, sz * 38), flowerColors[(sx + sz + 3) % 3 + 1])
-		makePart(hubModel, "ObeliskBase", Vector3.new(5, 2, 5), centerCF * CFrame.new(sx * 31, 4.7, sz * 31), Color3.fromRGB(55, 62, 78), Enum.Material.Marble)
-		makePart(hubModel, "ObeliskGem", Vector3.new(2.6, 6, 2.6), centerCF * CFrame.new(sx * 31, 8.5, sz * 31) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(65, 200, 245), Enum.Material.Glass)
+		buildLushPalm(hubModel, centerCF * CFrame.new(sx * 92, 3.2, sz * 92))
+		buildLushPalm(hubModel, centerCF * CFrame.new(sx * 68, 3.2, sz * 94))
+		buildTree(hubModel, centerCF * CFrame.new(sx * 82, 3.2, sz * 70))
+		buildBush(hubModel, centerCF * CFrame.new(sx * 54, 3.4, sz * 54), flowerColors[(sx + sz + 3) % 3 + 1])
+
+		buildLamp(hubModel, centerCF * CFrame.new(sx * 45, 3.4, sz * 22))
+		buildLamp(hubModel, centerCF * CFrame.new(sx * 22, 3.4, sz * 45))
 	end
 end
-local wheelCF = centerCF * CFrame.new(0, 3.6, -16)
+-- Ротонда с Колесом Фортуны отодвинута на северный край площади (Z = -34)
+local wheelCF = centerCF * CFrame.new(0, 3.6, -34)
 
 for c = 0, 5 do
 	local ang = math.rad(c * 60 + 30)
 	local colPos = wheelCF * CFrame.Angles(0, ang, 0) * CFrame.new(0, 8.5, 11.5)
-	makePart(hubModel, "RotundaCol_" .. c, Vector3.new(1.8, 17, 1.8), colPos, Color3.fromRGB(238, 234, 226), Enum.Material.Marble)
+	makePart(hubModel, "RotundaCol_" .. c, Vector3.new(1.8, 17, 1.8), colPos, Color3.fromRGB(190, 196, 208), Enum.Material.Marble)
 end
-makePart(hubModel, "RotundaRing", Vector3.new(2.2, 26, 26), wheelCF * CFrame.new(0, 17.5, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(238, 234, 226), Enum.Material.Marble, 0, Enum.PartType.Cylinder)
-makePart(hubModel, "RotundaDome", Vector3.new(23, 8, 23), wheelCF * CFrame.new(0, 19.5, 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal, 0, Enum.PartType.Ball)
+makePart(hubModel, "RotundaRing", Vector3.new(2.2, 26, 26), wheelCF * CFrame.new(0, 17.5, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(190, 196, 208), Enum.Material.Marble, 0, Enum.PartType.Cylinder)
+makePart(hubModel, "RotundaDome", Vector3.new(23, 8, 23), wheelCF * CFrame.new(0, 19.5, 0), Color3.fromRGB(220, 175, 45), Enum.Material.Metal, 0, Enum.PartType.Ball)
 
-local rotundaLamp = makePart(hubModel, "RotundaLamp", Vector3.new(3, 0.5, 3), wheelCF * CFrame.new(0, 16.3, 0), Color3.fromRGB(255, 240, 195), Enum.Material.SmoothPlastic)
+local rotundaLamp = makePart(hubModel, "RotundaLamp", Vector3.new(3, 0.5, 3), wheelCF * CFrame.new(0, 16.3, 0), Color3.fromRGB(240, 232, 205), Enum.Material.Neon)
 local rLight = Instance.new("PointLight", rotundaLamp)
-rLight.Color = Color3.fromRGB(255, 230, 175)
-rLight.Brightness = 1.1
-rLight.Range = 45
+rLight.Color = Color3.fromRGB(255, 232, 185)
+rLight.Brightness = 1.4
+rLight.Range = 50
+
+-- Дополнительные фонари по всему острову (внешнее кольцо и у бара)
+for angDeg = 0, 315, 45 do
+	local rad = math.rad(angDeg)
+	buildLamp(hubModel, centerCF * CFrame.new(math.cos(rad) * 86, 3.2, math.sin(rad) * 86))
+	buildLamp(hubModel, centerCF * CFrame.new(math.cos(rad + 0.35) * 62, 3.2, math.sin(rad + 0.35) * 62))
+end
 
 local wheelBase = makePart(hubModel, "FortuneStand", Vector3.new(12, 1.4, 8), wheelCF * CFrame.new(0, 0.7, 0), Color3.fromRGB(40, 46, 62), Enum.Material.Marble)
 makePart(hubModel, "WheelPillar", Vector3.new(1.8, 8.5, 1.8), wheelCF * CFrame.new(0, 4.9, 1.4), Color3.fromRGB(55, 62, 78), Enum.Material.Metal)
 
 local hubCenterCF = wheelCF * CFrame.new(0, 8.2, 0)
-local wheelHub = makePart(hubModel, "WheelCenter", Vector3.new(1.6, 2.4, 2.4), hubCenterCF * CFrame.new(0, 0, -0.35) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(245, 195, 45), Enum.Material.Metal, 0, Enum.PartType.Cylinder)
-setLabel(wheelHub, "🎡 КОЛЕСО ФОРТУНЫ [E]\n(Бесплатно раз в 5 мин)", Color3.fromRGB(255, 235, 110), 7.2, 70)
+local wheelHub = makePart(hubModel, "WheelCenter", Vector3.new(1.6, 2.4, 2.4), hubCenterCF * CFrame.new(0, 0, -0.35) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal, 0, Enum.PartType.Cylinder)
+setLabel(wheelHub, "🎡 КОЛЕСО ФОРТУНЫ [E]\n(Бесплатно раз в 5 мин)", Color3.fromRGB(255, 235, 110), 7.2, 36)
 
-makePart(hubModel, "GoldRim", Vector3.new(0.8, 11.8, 11.8), hubCenterCF * CFrame.new(0, 0, 0.45) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(245, 195, 45), Enum.Material.Metal, 0, Enum.PartType.Cylinder)
+makePart(hubModel, "GoldRim", Vector3.new(0.8, 11.8, 11.8), hubCenterCF * CFrame.new(0, 0, 0.45) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal, 0, Enum.PartType.Cylinder)
 makePart(hubModel, "BackDisk", Vector3.new(0.6, 10.6, 10.6), hubCenterCF * CFrame.new(0, 0, 0.2) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(30, 35, 48), Enum.Material.SmoothPlastic, 0, Enum.PartType.Cylinder)
 
 local SECTOR_COLORS = {
@@ -346,13 +365,13 @@ wheelPrompt.Triggered:Connect(function(player)
 	local now = os.time()
 	local nextTime = wheelCooldowns[player.UserId] or 0
 	if now < nextTime then
-		setLabel(wheelHub, string.format("⏳ Жди ещё %d сек!", nextTime - now), Color3.fromRGB(255, 130, 130), 7.2, 70)
+		setLabel(wheelHub, string.format("⏳ Жди ещё %d сек!", nextTime - now), Color3.fromRGB(255, 130, 130), 7.2, 36)
 		return
 	end
 
 	isSpinning = true
 	wheelCooldowns[player.UserId] = now + 300
-	setLabel(wheelHub, "🎡 КРУТИМ КОЛЕСО...", Color3.fromRGB(110, 235, 255), 7.2, 70)
+	setLabel(wheelHub, "🎡 КРУТИМ КОЛЕСО...", Color3.fromRGB(110, 235, 255), 7.2, 36)
 
 	local spinAngle = 0
 	local speed = 18
@@ -384,14 +403,37 @@ wheelPrompt.Triggered:Connect(function(player)
 	end
 
 	playSfx("Rebirth", wheelHub)
-	setLabel(wheelHub, "🎁 ВЫПАЛО: " .. prize.Text, Color3.fromRGB(110, 255, 140), 7.2, 70)
+	setLabel(wheelHub, "🎁 ВЫПАЛО: " .. prize.Text, Color3.fromRGB(110, 255, 140), 7.2, 36)
 	isSpinning = false
 
 	task.delay(4, function()
 		if not isSpinning then
-			setLabel(wheelHub, "🎡 КОЛЕСО ФОРТУНЫ [E]\n(Бесплатно раз в 5 мин)", Color3.fromRGB(255, 235, 110), 7.2, 70)
+			setLabel(wheelHub, "🎡 КОЛЕСО ФОРТУНЫ [E]\n(Бесплатно раз в 5 мин)", Color3.fromRGB(255, 235, 110), 7.2, 36)
 		end
 	end)
+end)
+
+-- Отодвигаем любой метеорит подальше от центра и уменьшаем его надпись
+workspace.DescendantAdded:Connect(function(obj)
+	if obj:IsA("BasePart") and (obj.Name == "MeteorCore" or obj.Name == "MeteorCrater") then
+		task.defer(function()
+			local dist = (Vector3.new(obj.Position.X, 0, obj.Position.Z) - Vector3.new(hubX, 0, hubZ)).Magnitude
+			if dist < 62 then
+				local model = obj:FindFirstAncestorOfClass("Model")
+				if model then
+					model:PivotTo(model:GetPivot() + Vector3.new(65, 0, 65))
+				else
+					obj.Position += Vector3.new(65, 0, 65)
+				end
+			end
+			local bg = obj:FindFirstChildOfClass("BillboardGui")
+			if bg then
+				bg.Size = UDim2.new(0, 145, 0, 30)
+				bg.MaxDistance = 35
+				bg.AlwaysOnTop = false
+			end
+		end)
+	end
 end)
 
 task.spawn(function()
@@ -405,7 +447,7 @@ task.spawn(function()
 				makePart(isl, "PortalFrame", Vector3.new(9, 11, 1.5), pCF * CFrame.new(0, 5.5, 0), Color3.fromRGB(40, 48, 65), Enum.Material.Metal)
 				local portal = makePart(isl, "HubPortal", Vector3.new(7, 9.5, 0.8), pCF * CFrame.new(0, 5.2, 0), Color3.fromRGB(0, 195, 255), Enum.Material.Neon, 0.25)
 				portal.CanCollide = false
-				setLabel(portal, "🌀 ПОРТАЛ: ОСТРОВ КРИСТАЛЛОВ", Color3.fromRGB(110, 235, 255), 6.2, 55)
+				setLabel(portal, "🌀 ПОРТАЛ: ОСТРОВ КРИСТАЛЛОВ", Color3.fromRGB(110, 235, 255), 6.2, 42)
 
 				local tpCd = {}
 				portal.Touched:Connect(function(hit)
@@ -413,7 +455,7 @@ task.spawn(function()
 					local root = char and char:FindFirstChild("HumanoidRootPart")
 					if root and not tpCd[char] then
 						tpCd[char] = true
-						root.CFrame = centerCF * CFrame.new(0, 6.5, 12)
+						root.CFrame = centerCF * CFrame.new(0, 6.5, 0)
 						playSfx("BuyUpgrade", portal)
 						task.wait(1.5)
 						tpCd[char] = nil

@@ -51,7 +51,6 @@ closeBtn.Parent = frame
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 8)
 closeBtn.MouseButton1Click:Connect(function() frame.Visible = false end)
 
--- Кнопка приглашения друзей (+15% к доходу за каждого друга на сервере!)
 local inviteBtn = Instance.new("TextButton")
 inviteBtn.Size = UDim2.new(1, -32, 0, 36)
 inviteBtn.Position = UDim2.new(0, 16, 0, 50)
@@ -145,38 +144,6 @@ ptEvent.OnClientEvent:Connect(function(kind, data)
 		lastSyncData = data
 		clientSyncTick = os.clock()
 		renderGifts()
-	end
-end)
-
--- Встраиваем кнопку «⏳ ПРИЗЫ» в единую сетку ☰ МЕНЮ
-task.spawn(function()
-	local dock = playerGui:WaitForChild("UnifiedMenuDock", 15)
-	local mGrid = dock and dock:FindFirstChild("MenuGrid")
-	if mGrid and not mGrid:FindFirstChild("MenuCard_PLAYTIME") then
-		local btn = Instance.new("TextButton")
-		btn.Name = "MenuCard_PLAYTIME"
-		btn.LayoutOrder = 12
-		btn.BackgroundColor3 = Color3.fromRGB(45, 165, 215)
-		btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		btn.Font = Enum.Font.GothamBlack
-		btn.TextScaled = true
-		btn.Text = "⏳ ПРИЗЫ"
-		btn.Parent = mGrid
-		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
-
-		local pad = Instance.new("UIPadding", btn)
-		pad.PaddingLeft = UDim.new(0, 6)
-		pad.PaddingRight = UDim.new(0, 6)
-		pad.PaddingTop = UDim.new(0, 4)
-		pad.PaddingBottom = UDim.new(0, 4)
-
-		btn.MouseButton1Click:Connect(function()
-			mGrid.Visible = false
-			local tBtn = dock:FindFirstChild("MenuToggleBtn")
-			if tBtn then tBtn.Text = "☰ МЕНЮ" end
-			frame.Visible = true
-			ptEvent:FireServer("Request")
-		end)
 	end
 end)
 

@@ -10,7 +10,7 @@ if oldThrone then oldThrone:Destroy() end
 local throneModel = Instance.new("Model", workspace)
 throneModel.Name = "ServerEmperorThrone"
 
-local baseCF = plaza.CFrame * CFrame.new(-22, 0.5, 0) * CFrame.Angles(0, math.rad(-90), 0)
+local baseCF = plaza.CFrame * CFrame.new(-38, 0.5, 0) * CFrame.Angles(0, math.rad(-90), 0)
 
 local function makePart(name, size, cf, color, mat, shape)
 	local p = Instance.new("Part")
@@ -25,25 +25,25 @@ local function makePart(name, size, cf, color, mat, shape)
 	return p
 end
 
-makePart("Step1", Vector3.new(14, 1, 14), baseCF * CFrame.new(0, 0.5, 0), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
-makePart("Step2", Vector3.new(11, 1, 11), baseCF * CFrame.new(0, 1.5, 0.5), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
-makePart("Carpet1", Vector3.new(4.5, 0.2, 13.5), baseCF * CFrame.new(0, 1.05, -0.2), Color3.fromRGB(190, 35, 50), Enum.Material.Fabric)
-makePart("Carpet2", Vector3.new(4.5, 0.2, 10.5), baseCF * CFrame.new(0, 2.05, 0.4), Color3.fromRGB(190, 35, 50), Enum.Material.Fabric)
+makePart("Step1", Vector3.new(14, 1, 14), baseCF * CFrame.new(0, 0.5, 0), Color3.fromRGB(190, 196, 208), Enum.Material.Marble)
+makePart("Step2", Vector3.new(11, 1, 11), baseCF * CFrame.new(0, 1.5, 0.5), Color3.fromRGB(190, 196, 208), Enum.Material.Marble)
+makePart("Carpet1", Vector3.new(4.5, 0.2, 13.5), baseCF * CFrame.new(0, 1.05, -0.2), Color3.fromRGB(175, 35, 50), Enum.Material.Fabric)
+makePart("Carpet2", Vector3.new(4.5, 0.2, 10.5), baseCF * CFrame.new(0, 2.05, 0.4), Color3.fromRGB(175, 35, 50), Enum.Material.Fabric)
 
 for side = -1, 1, 2 do
-	makePart("Pillar", Vector3.new(1.4, 9, 1.4), baseCF * CFrame.new(side * 5.2, 5.5, 3.2), Color3.fromRGB(235, 238, 245), Enum.Material.Marble)
-	makePart("PillarTop", Vector3.new(1.8, 0.8, 1.8), baseCF * CFrame.new(side * 5.2, 10.2, 3.2), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
+	makePart("Pillar", Vector3.new(1.4, 9, 1.4), baseCF * CFrame.new(side * 5.2, 5.5, 3.2), Color3.fromRGB(190, 196, 208), Enum.Material.Marble)
+	makePart("PillarTop", Vector3.new(1.8, 0.8, 1.8), baseCF * CFrame.new(side * 5.2, 10.2, 3.2), Color3.fromRGB(220, 175, 45), Enum.Material.Metal)
 	makePart("Orb", Vector3.new(1.5, 1.5, 1.5), baseCF * CFrame.new(side * 5.2, 11.4, 3.2), Color3.fromRGB(65, 200, 245), Enum.Material.Glass, Enum.PartType.Ball)
 end
 
-makePart("ThroneBase", Vector3.new(5.4, 1.8, 4.4), baseCF * CFrame.new(0, 2.9, 2.2), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
-makePart("ThroneCushion", Vector3.new(4.4, 0.7, 3.8), baseCF * CFrame.new(0, 4.0, 2.1), Color3.fromRGB(190, 35, 50), Enum.Material.Fabric)
-makePart("ThroneBack", Vector3.new(5.2, 7.5, 1.0), baseCF * CFrame.new(0, 6.2, 4.0), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
-makePart("BackVelvet", Vector3.new(3.8, 5.8, 0.4), baseCF * CFrame.new(0, 6.4, 3.45), Color3.fromRGB(190, 35, 50), Enum.Material.Fabric)
+makePart("ThroneBase", Vector3.new(5.4, 1.8, 4.4), baseCF * CFrame.new(0, 2.9, 2.2), Color3.fromRGB(220, 175, 45), Enum.Material.Metal)
+makePart("ThroneCushion", Vector3.new(4.4, 0.7, 3.8), baseCF * CFrame.new(0, 4.0, 2.1), Color3.fromRGB(175, 35, 50), Enum.Material.Fabric)
+makePart("ThroneBack", Vector3.new(5.2, 7.5, 1.0), baseCF * CFrame.new(0, 6.2, 4.0), Color3.fromRGB(220, 175, 45), Enum.Material.Metal)
+makePart("BackVelvet", Vector3.new(3.8, 5.8, 0.4), baseCF * CFrame.new(0, 6.4, 3.45), Color3.fromRGB(175, 35, 50), Enum.Material.Fabric)
 makePart("CrownGem", Vector3.new(1.6, 1.6, 1.2), baseCF * CFrame.new(0, 10.6, 3.9) * CFrame.Angles(0, 0, math.rad(45)), Color3.fromRGB(65, 210, 255), Enum.Material.Glass)
 
 for side = -1, 1, 2 do
-	makePart("ArmRest", Vector3.new(0.9, 2.6, 4.2), baseCF * CFrame.new(side * 2.5, 3.6, 2.2), Color3.fromRGB(235, 185, 45), Enum.Material.Metal)
+	makePart("ArmRest", Vector3.new(0.9, 2.6, 4.2), baseCF * CFrame.new(side * 2.5, 3.6, 2.2), Color3.fromRGB(220, 175, 45), Enum.Material.Metal)
 end
 
 local signPart = makePart("ThroneSign", Vector3.new(1, 1, 1), baseCF * CFrame.new(0, 13.5, 2), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
@@ -51,8 +51,8 @@ signPart.Transparency = 1
 signPart.CanCollide = false
 
 local gui = Instance.new("BillboardGui", signPart)
-gui.Size = UDim2.new(0, 260, 0, 56)
-gui.MaxDistance = 55
+gui.Size = UDim2.new(0, 240, 0, 50)
+gui.MaxDistance = 42
 gui.AlwaysOnTop = false
 
 local lbl = Instance.new("TextLabel", gui)
@@ -65,10 +65,8 @@ lbl.TextColor3 = Color3.fromRGB(255, 225, 85)
 lbl.Text = "👑 ИМПЕРАТОР СЕРВЕРА:\nЗагрузка..."
 
 local function applySittingPose(dummy)
-	-- Ставим таз ровно на красную подушку трона (Y = 5.45)
 	dummy:PivotTo(baseCF * CFrame.new(0, 5.45, 2.15))
 
-	-- Сгибаем суставы Motor6D в позу сидения (бедра вперёд на 85°, колени вниз на 80°, руки на подлокотники)
 	for _, m in ipairs(dummy:GetDescendants()) do
 		if m:IsA("Motor6D") then
 			if m.Name == "LeftHip" or m.Name == "RightHip" then

@@ -20,10 +20,10 @@ local cargoFolder = Instance.new("Folder", workspace)
 cargoFolder.Name = "OceanCargoDrops"
 
 local function spawnCargoCrate()
-	if #cargoFolder:GetChildren() >= 4 then return end
+	if #cargoFolder:GetChildren() >= 1 then return end
 
 	local angle = math.rad(math.random(0, 359))
-	local dist = math.random(165, 340)
+	local dist = math.random(185, 350)
 	local pos = Vector3.new(center.X + math.cos(angle) * dist, center.Y + 1.2, center.Z + math.sin(angle) * dist)
 
 	local model = Instance.new("Model")
@@ -47,7 +47,6 @@ local function spawnCargoCrate()
 	trim.CanCollide = false
 	trim.Parent = model
 
-	-- Вертикальный сигнальный луч в небо, чтобы груз было видно издалека с лодки/вертолёта
 	local beacon = Instance.new("Part")
 	beacon.Size = Vector3.new(1.5, 95, 1.5)
 	beacon.CFrame = CFrame.new(pos + Vector3.new(0, 48, 0))
@@ -58,12 +57,12 @@ local function spawnCargoCrate()
 	beacon.CanCollide = false
 	beacon.Parent = model
 
-	local rewardBase = math.random(800, 2200)
+	local rewardBase = math.random(900, 2200)
 
 	local gui = Instance.new("BillboardGui", crate)
-	gui.Size = UDim2.new(0, 220, 0, 48)
+	gui.Size = UDim2.new(0, 210, 0, 44)
 	gui.StudsOffset = Vector3.new(0, 5.5, 0)
-	gui.MaxDistance = 140
+	gui.MaxDistance = 120
 	gui.AlwaysOnTop = false
 
 	local lbl = Instance.new("TextLabel", gui)
@@ -102,11 +101,9 @@ local function spawnCargoCrate()
 end
 
 task.spawn(function()
-	task.wait(10)
-	for _ = 1, 3 do
-		spawnCargoCrate()
-	end
-	while task.wait(90) do
+	task.wait(60)
+	spawnCargoCrate()
+	while task.wait(240) do
 		spawnCargoCrate()
 	end
 end)
