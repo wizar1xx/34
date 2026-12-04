@@ -5,8 +5,20 @@ pcall(function()
 	lighting.Technology = Enum.Technology.Future
 end)
 
+-- Заменяем всю траву в ландшафте Terrain на снег по всей карте и срезаем торчащий холм в центре!
 pcall(function()
-	workspace.Terrain.Decoration = false
+	local region = Region3.new(Vector3.new(-1024, -60, -1024), Vector3.new(1024, 180, 1024)):ExpandToGrid(4)
+	workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.Grass, Enum.Material.Snow)
+	workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.LeafyGrass, Enum.Material.Snow)
+end)
+
+-- Вычищаем лишний рельеф Terrain выше воды в радиусе Центрального Острова
+pcall(function()
+	local zone = workspace:FindFirstChild("CrystalZone")
+	local cx = zone and zone.Position.X or 0
+	local cz = zone and zone.Position.Z or 0
+	workspace.Terrain:FillBlock(CFrame.new(cx, 60, cz), Vector3.new(320, 118, 320), Enum.Material.Air)
+	workspace.Terrain:FillBlock(CFrame.new(cx, -12, cz), Vector3.new(320, 22, 320), Enum.Material.Water)
 end)
 
 lighting.ClockTime = 14.5
